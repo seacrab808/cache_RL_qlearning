@@ -1,0 +1,21 @@
+﻿condition,contrast,n,difference,ci_low,ci_high,conclusion
+ordered_reversed,Q - LRU,10,-38.034333333333336,-38.4228049940968,-37.64586167256987,Q_lower
+ordered_reversed,Q - Frequency,10,-2.5433333333333352,-2.760285619259625,-2.3263810474070454,Q_lower
+ordered_reversed,Q - Predictor,10,0.13066666666666507,-0.007245921308070835,0.268579254641401,unclear
+ordered_reversed,Q - Q_no_history,10,-0.0653333333333336,-0.23146917447204501,0.1008025078053778,unclear
+ordered_reversed,Q - Q_gamma0,10,-69.921,-70.70734006837283,-69.13465993162718,Q_lower
+ordered_reversed,Q - Q_gamma0.9,10,-0.00800000000000054,-0.026097257302401762,0.010097257302400681,unclear
+ordered_reversed,Q - Q_gamma0.99,10,0.0,0.0,0.0,unclear
+ordered_reversed,fixed gamma 0: Q - Q_no_history,10,0.0,0.0,0.0,unclear
+ordered_reversed,fixed gamma 0.9: Q - Q_no_history,10,-0.07233333333333362,-0.23596270144253428,0.09129603477586702,unclear
+ordered_reversed,fixed gamma 0.99: Q - Q_no_history,10,0.007000000000000029,-0.008835100139600033,0.022835100139600092,unclear
+shuffled_reversed,Q - LRU,10,-18.751,-19.268544716678228,-18.233455283321774,Q_lower
+shuffled_reversed,Q - Frequency,10,-5.608666666666666,-5.843980417250472,-5.373352916082861,Q_lower
+shuffled_reversed,Q - Predictor,10,-0.001666666666666572,-0.0054369286046663575,0.002103595271333213,unclear
+shuffled_reversed,Q - Q_no_history,10,-0.003333333333333144,-0.010873857209332715,0.004207190542666426,unclear
+shuffled_reversed,Q - Q_gamma0,10,-42.217666666666666,-43.002441695337716,-41.43289163799562,Q_lower
+shuffled_reversed,Q - Q_gamma0.9,10,-0.001666666666666572,-0.0054369286046663575,0.002103595271333213,unclear
+shuffled_reversed,Q - Q_gamma0.99,10,-7.267,-11.7640251806163,-2.769974819383701,Q_lower
+shuffled_reversed,fixed gamma 0: Q - Q_no_history,10,0.0,0.0,0.0,unclear
+shuffled_reversed,fixed gamma 0.9: Q - Q_no_history,10,0.0,0.0,0.0,unclear
+shuffled_reversed,fixed gamma 0.99: Q - Q_no_history,10,6.4783333333333335,2.2043616731637075,10.75230499350296,Q_higher

@@ -1,0 +1,9 @@
+{
+  "seed_start": 10,
+  "seeds": 10,
+  "length": 500,
+  "train_episodes": 160,
+  "validation_episodes": 12,
+  "test_episodes": 30,
+  "costs": {"reversed": [300,150,50]}
+}

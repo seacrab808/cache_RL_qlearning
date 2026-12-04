@@ -1,0 +1,13 @@
+﻿seed,condition,seconds
+0,ordered_equal,8.40398529986851
+0,shuffled_equal,7.861627200152725
+0,ordered_weighted,7.870526399929076
+0,shuffled_weighted,8.41269430005923
+1,ordered_equal,7.778310799971223
+1,shuffled_equal,9.159709100145847
+1,ordered_weighted,6.249134699814022
+1,shuffled_weighted,7.7341374000534415
+2,ordered_equal,7.761823099805042
+2,shuffled_equal,7.289962799986824
+2,ordered_weighted,8.010831699939445
+2,shuffled_weighted,7.273638600017875

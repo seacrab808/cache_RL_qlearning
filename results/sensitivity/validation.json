@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "metric_rows": 7200,
+  "workload_pairs": 2020,
+  "selected_q_replay_episodes": 1200,
+  "source_matches": true
+}

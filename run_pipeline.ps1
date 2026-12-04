@@ -1,0 +1,18 @@
+param(
+    [string]$PythonExe = "python",
+    [string]$ResultRoot = "results/reproduction"
+)
+$ErrorActionPreference = "Stop"
+function Run-Python {
+    & $PythonExe @args
+    if ($LASTEXITCODE -ne 0) { throw "Python command failed with exit code $LASTEXITCODE" }
+}
+Run-Python -m unittest discover -s tests -v
+Run-Python cache_rl.py run --config configs/pilot.json --out "$ResultRoot/pilot"
+Run-Python plot_results.py --out "$ResultRoot/pilot"
+Run-Python cache_rl.py run --config configs/main.json --out "$ResultRoot/main"
+Run-Python validate_results.py --out "$ResultRoot/main"
+Run-Python plot_results.py --out "$ResultRoot/main"
+Run-Python cache_rl.py run --config configs/sensitivity.json --out "$ResultRoot/sensitivity"
+Run-Python validate_results.py --out "$ResultRoot/sensitivity"
+Run-Python plot_results.py --out "$ResultRoot/sensitivity"

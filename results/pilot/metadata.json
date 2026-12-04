@@ -1,0 +1,27 @@
+{
+  "config": {
+    "seeds": 3,
+    "length": 500,
+    "train_episodes": 80,
+    "validation_episodes": 8,
+    "test_episodes": 12,
+    "costs": {
+      "equal": [
+        100,
+        100,
+        100
+      ],
+      "weighted": [
+        50,
+        150,
+        300
+      ]
+    }
+  },
+  "elapsed_seconds": 94.39836509991437,
+  "python": "3.14.7",
+  "platform": "Windows-11-10.0.26200-SP0",
+  "cpu": "Intel64 Family 6 Model 142 Stepping 11, GenuineIntel",
+  "example_rule": "Seed 0, test episode 0 in every condition, fixed before test; first differing full-cache miss action.",
+  "source_sha256": "0d87d6deda657e09765dda79cfb31f16b1bd273016eae768892d84ba0c3f080b"
+}

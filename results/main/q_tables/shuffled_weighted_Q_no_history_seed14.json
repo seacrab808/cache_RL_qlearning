@@ -1,0 +1,421 @@
+{
+  "gamma": 0.0,
+  "with_history": false,
+  "tie_break": "smallest model ID",
+  "entries": [
+    {
+      "state": [
+        0,
+        []
+      ],
+      "action": -1,
+      "value": -0.5,
+      "visits": 43
+    },
+    {
+      "state": [
+        0,
+        [
+          0
+        ]
+      ],
+      "action": -1,
+      "value": 0.0,
+      "visits": 16
+    },
+    {
+      "state": [
+        0,
+        [
+          0,
+          1
+        ]
+      ],
+      "action": -1,
+      "value": 0.0,
+      "visits": 1370
+    },
+    {
+      "state": [
+        0,
+        [
+          0,
+          2
+        ]
+      ],
+      "action": -1,
+      "value": 0.0,
+      "visits": 2285
+    },
+    {
+      "state": [
+        0,
+        [
+          1
+        ]
+      ],
+      "action": -1,
+      "value": -0.5,
+      "visits": 28
+    },
+    {
+      "state": [
+        0,
+        [
+          1,
+          0
+        ]
+      ],
+      "action": -1,
+      "value": 0.0,
+      "visits": 1047
+    },
+    {
+      "state": [
+        0,
+        [
+          1,
+          2
+        ]
+      ],
+      "action": 1,
+      "value": -0.5,
+      "visits": 3725
+    },
+    {
+      "state": [
+        0,
+        [
+          1,
+          2
+        ]
+      ],
+      "action": 2,
+      "value": -0.5,
+      "visits": 419
+    },
+    {
+      "state": [
+        0,
+        [
+          2
+        ]
+      ],
+      "action": -1,
+      "value": -0.5,
+      "visits": 17
+    },
+    {
+      "state": [
+        0,
+        [
+          2,
+          0
+        ]
+      ],
+      "action": -1,
+      "value": 0.0,
+      "visits": 5454
+    },
+    {
+      "state": [
+        0,
+        [
+          2,
+          1
+        ]
+      ],
+      "action": 1,
+      "value": -0.5,
+      "visits": 7643
+    },
+    {
+      "state": [
+        0,
+        [
+          2,
+          1
+        ]
+      ],
+      "action": 2,
+      "value": -0.5,
+      "visits": 805
+    },
+    {
+      "state": [
+        1,
+        []
+      ],
+      "action": -1,
+      "value": -1.5,
+      "visits": 72
+    },
+    {
+      "state": [
+        1,
+        [
+          0
+        ]
+      ],
+      "action": -1,
+      "value": -1.5,
+      "visits": 27
+    },
+    {
+      "state": [
+        1,
+        [
+          0,
+          1
+        ]
+      ],
+      "action": -1,
+      "value": 0.0,
+      "visits": 2117
+    },
+    {
+      "state": [
+        1,
+        [
+          0,
+          2
+        ]
+      ],
+      "action": 0,
+      "value": -1.5,
+      "visits": 3109
+    },
+    {
+      "state": [
+        1,
+        [
+          0,
+          2
+        ]
+      ],
+      "action": 2,
+      "value": -1.5,
+      "visits": 357
+    },
+    {
+      "state": [
+        1,
+        [
+          1
+        ]
+      ],
+      "action": -1,
+      "value": 0.0,
+      "visits": 47
+    },
+    {
+      "state": [
+        1,
+        [
+          1,
+          0
+        ]
+      ],
+      "action": -1,
+      "value": 0.0,
+      "visits": 1577
+    },
+    {
+      "state": [
+        1,
+        [
+          1,
+          2
+        ]
+      ],
+      "action": -1,
+      "value": 0.0,
+      "visits": 6409
+    },
+    {
+      "state": [
+        1,
+        [
+          2
+        ]
+      ],
+      "action": -1,
+      "value": -1.5,
+      "visits": 28
+    },
+    {
+      "state": [
+        1,
+        [
+          2,
+          0
+        ]
+      ],
+      "action": 0,
+      "value": -1.5,
+      "visits": 7356
+    },
+    {
+      "state": [
+        1,
+        [
+          2,
+          0
+        ]
+      ],
+      "action": 2,
+      "value": -1.5,
+      "visits": 848
+    },
+    {
+      "state": [
+        1,
+        [
+          2,
+          1
+        ]
+      ],
+      "action": -1,
+      "value": 0.0,
+      "visits": 12347
+    },
+    {
+      "state": [
+        2,
+        []
+      ],
+      "action": -1,
+      "value": -3.0,
+      "visits": 45
+    },
+    {
+      "state": [
+        2,
+        [
+          0
+        ]
+      ],
+      "action": -1,
+      "value": -3.0,
+      "visits": 16
+    },
+    {
+      "state": [
+        2,
+        [
+          0,
+          1
+        ]
+      ],
+      "action": 0,
+      "value": -3.0,
+      "visits": 1238
+    },
+    {
+      "state": [
+        2,
+        [
+          0,
+          1
+        ]
+      ],
+      "action": 1,
+      "value": -3.0,
+      "visits": 192
+    },
+    {
+      "state": [
+        2,
+        [
+          0,
+          2
+        ]
+      ],
+      "action": -1,
+      "value": 0.0,
+      "visits": 2209
+    },
+    {
+      "state": [
+        2,
+        [
+          1
+        ]
+      ],
+      "action": -1,
+      "value": -3.0,
+      "visits": 44
+    },
+    {
+      "state": [
+        2,
+        [
+          1,
+          0
+        ]
+      ],
+      "action": 0,
+      "value": -3.0,
+      "visits": 898
+    },
+    {
+      "state": [
+        2,
+        [
+          1,
+          0
+        ]
+      ],
+      "action": 1,
+      "value": -3.0,
+      "visits": 137
+    },
+    {
+      "state": [
+        2,
+        [
+          1,
+          2
+        ]
+      ],
+      "action": -1,
+      "value": 0.0,
+      "visits": 4240
+    },
+    {
+      "state": [
+        2,
+        [
+          2
+        ]
+      ],
+      "action": -1,
+      "value": 0.0,
+      "visits": 11
+    },
+    {
+      "state": [
+        2,
+        [
+          2,
+          0
+        ]
+      ],
+      "action": -1,
+      "value": 0.0,
+      "visits": 5424
+    },
+    {
+      "state": [
+        2,
+        [
+          2,
+          1
+        ]
+      ],
+      "action": -1,
+      "value": 0.0,
+      "visits": 8400
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+﻿condition,contrast,n,difference,ci_low,ci_high,conclusion
+ordered_equal,Q - LRU,10,-18.323999999999998,-18.685534373321094,-17.962465626678902,Q_lower
+ordered_equal,Q - Frequency,10,-1.1093333333333333,-1.526825113701301,-0.6918415529653656,Q_lower
+ordered_equal,Q - Predictor,10,-0.5419999999999995,-1.0118098037525292,-0.07219019624746975,Q_lower
+ordered_equal,Q - Q_no_history,10,0.18800000000000097,-0.3523740481760478,0.7283740481760497,unclear
+ordered_equal,Q - Q_gamma0,10,-17.766666666666666,-18.258985822189267,-17.274347511144065,Q_lower
+ordered_equal,Q - Q_gamma0.9,10,-0.11266666666666651,-0.36753637367546615,0.1422030403421331,unclear
+ordered_equal,Q - Q_gamma0.99,10,-1.8153333333333337,-4.506953747584629,0.8762870809179617,unclear
+ordered_equal,fixed gamma 0: Q - Q_no_history,10,0.0,0.0,0.0,unclear
+ordered_equal,fixed gamma 0.9: Q - Q_no_history,10,-0.09866666666666646,-0.6650121629217746,0.46767882958844165,unclear
+ordered_equal,fixed gamma 0.99: Q - Q_no_history,10,1.7333333333333343,-0.9447614496465806,4.41142811631325,unclear
+ordered_weighted,Q - LRU,10,-38.42466666666667,-38.841119665934,-38.00821366739933,Q_lower
+ordered_weighted,Q - Frequency,10,-0.968,-1.1359700472403331,-0.8000299527596668,Q_lower
+ordered_weighted,Q - Predictor,10,-9.901666666666666,-10.233697643072647,-9.569635690260684,Q_lower
+ordered_weighted,Q - Q_no_history,10,-0.004666666666666685,-0.014217996909600017,0.004884663576266646,unclear
+ordered_weighted,Q - Q_gamma0,10,-0.0013333333333335417,-0.012472456510344863,0.00980578984367778,unclear
+ordered_weighted,Q - Q_gamma0.9,10,-1.5003333333333324,-3.992273712329311,0.9916070456626462,unclear
+ordered_weighted,Q - Q_gamma0.99,10,-2.136666666666668,-4.813305764659145,0.5399724313258085,unclear
+ordered_weighted,fixed gamma 0: Q - Q_no_history,10,0.0,0.0,0.0,unclear
+ordered_weighted,fixed gamma 0.9: Q - Q_no_history,10,0.6069999999999987,-0.4282500968959584,1.6422500968959557,unclear
+ordered_weighted,fixed gamma 0.99: Q - Q_no_history,10,1.2133333333333347,-2.4975970824396745,4.924263749106344,unclear
+shuffled_equal,Q - LRU,10,-3.0420000000000003,-3.316790227518849,-2.7672097724811513,Q_lower
+shuffled_equal,Q - Frequency,10,-2.0900000000000003,-2.416618729574524,-1.7633812704254765,Q_lower
+shuffled_equal,Q - Predictor,10,0.08733333333333312,-0.11542996871883093,0.2900966353854972,unclear
+shuffled_equal,Q - Q_no_history,10,0.08999999999999986,-0.11204914671573901,0.2920491467157387,unclear
+shuffled_equal,Q - Q_gamma0,10,-5.416,-5.693828030080357,-5.138171969919644,Q_lower
+shuffled_equal,Q - Q_gamma0.9,10,0.0,0.0,0.0,unclear
+shuffled_equal,Q - Q_gamma0.99,10,-2.6646666666666663,-3.2603672044285568,-2.068966128904776,Q_lower
+shuffled_equal,fixed gamma 0: Q - Q_no_history,10,0.0,0.0,0.0,unclear
+shuffled_equal,fixed gamma 0.9: Q - Q_no_history,10,0.08999999999999986,-0.11204914671573901,0.2920491467157387,unclear
+shuffled_equal,fixed gamma 0.99: Q - Q_no_history,10,0.9659999999999996,-0.5530714687581241,2.4850714687581235,unclear
+shuffled_weighted,Q - LRU,10,-18.778333333333332,-19.212735941017897,-18.343930725648768,Q_lower
+shuffled_weighted,Q - Frequency,10,-4.475666666666666,-4.667492120395709,-4.283841212937624,Q_lower
+shuffled_weighted,Q - Predictor,10,0.0,0.0,0.0,unclear
+shuffled_weighted,Q - Q_no_history,10,0.0,0.0,0.0,unclear
+shuffled_weighted,Q - Q_gamma0,10,0.0,0.0,0.0,unclear
+shuffled_weighted,Q - Q_gamma0.9,10,0.0,0.0,0.0,unclear
+shuffled_weighted,Q - Q_gamma0.99,10,-7.861666666666666,-11.69949475685379,-4.023838576479543,Q_lower
+shuffled_weighted,fixed gamma 0: Q - Q_no_history,10,0.0,0.0,0.0,unclear
+shuffled_weighted,fixed gamma 0.9: Q - Q_no_history,10,0.0,0.0,0.0,unclear
+shuffled_weighted,fixed gamma 0.99: Q - Q_no_history,10,7.1336666666666675,3.524602967140537,10.742730366192799,Q_higher

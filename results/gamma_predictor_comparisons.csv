@@ -1,0 +1,19 @@
+﻿condition,gamma,contrast,difference,ci_low,ci_high
+ordered_equal,0,fixed gamma Q - Predictor,17.224666666666668,16.96285564298292,17.486477690350416
+ordered_equal,0.9,fixed gamma Q - Predictor,-0.42933333333333296,-0.8884306364482804,0.029763969781614386
+ordered_equal,0.99,fixed gamma Q - Predictor,1.273333333333334,-1.4190239481736413,3.9656906148403097
+shuffled_equal,0,fixed gamma Q - Predictor,5.503333333333334,5.191542827581364,5.815123839085303
+shuffled_equal,0.9,fixed gamma Q - Predictor,0.08733333333333312,-0.11542996871883093,0.2900966353854972
+shuffled_equal,0.99,fixed gamma Q - Predictor,2.752,2.0643865411465843,3.4396134588534153
+ordered_weighted,0,fixed gamma Q - Predictor,-9.900333333333332,-10.228479378205334,-9.57218728846133
+ordered_weighted,0.9,fixed gamma Q - Predictor,-8.401333333333334,-10.727514051051063,-6.075152615615605
+ordered_weighted,0.99,fixed gamma Q - Predictor,-7.764999999999998,-10.602384956771573,-4.927615043228423
+shuffled_weighted,0,fixed gamma Q - Predictor,0.0,0.0,0.0
+shuffled_weighted,0.9,fixed gamma Q - Predictor,0.0,0.0,0.0
+shuffled_weighted,0.99,fixed gamma Q - Predictor,7.861666666666666,4.023838576479543,11.69949475685379
+ordered_reversed,0,fixed gamma Q - Predictor,70.05166666666666,69.29584663186124,70.80748670147209
+ordered_reversed,0.9,fixed gamma Q - Predictor,0.1386666666666656,0.003912631388903215,0.273420701944428
+ordered_reversed,0.99,fixed gamma Q - Predictor,0.13066666666666507,-0.007245921308070835,0.268579254641401
+shuffled_reversed,0,fixed gamma Q - Predictor,42.216,41.43075597668314,43.001244023316865
+shuffled_reversed,0.9,fixed gamma Q - Predictor,0.0,0.0,0.0
+shuffled_reversed,0.99,fixed gamma Q - Predictor,7.265333333333333,2.7667754581618444,11.763891208504823

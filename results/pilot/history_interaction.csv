@@ -1,0 +1,3 @@
+﻿cost,contrast,difference,ci_low,ci_high,n
+equal,history benefit ordered minus shuffled,0.7111111111111074,-0.3066894646429644,1.728911686865179,3
+weighted,history benefit ordered minus shuffled,0.013888888888890468,-0.04587017680139411,0.07364795457917504,3

@@ -1,0 +1,2 @@
+# Experiment and tests use only Python standard library. Plotting:
+matplotlib>=3.9,<4

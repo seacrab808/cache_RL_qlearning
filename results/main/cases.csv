@@ -1,0 +1,9 @@
+﻿condition,step,context,policy,before,evicted,after,delay,same_start
+ordered_equal,2,BCABAB,LRU,BC,B,CA,100,True
+ordered_equal,2,BCABAB,Q,BC,C,BA,100,True
+ordered_weighted,3,BCABABC,LRU,CA,C,AB,150,True
+ordered_weighted,3,BCABABC,Q,CA,A,CB,150,True
+shuffled_equal,8,BBACAAC,LRU,BA,B,AC,100,True
+shuffled_equal,8,BBACAAC,Q,BA,A,BC,100,True
+shuffled_weighted,8,BBACAAC,LRU,BA,B,AC,300,True
+shuffled_weighted,8,BBACAAC,Q,BA,A,BC,300,True

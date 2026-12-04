@@ -1,0 +1,5 @@
+﻿condition,step,context,policy,before,evicted,after,delay,same_start
+ordered_reversed,2,BCABAB,LRU,BC,B,CA,300,True
+ordered_reversed,2,BCABAB,Q,BC,C,BA,300,True
+shuffled_reversed,14,CABCAAC,LRU,AB,A,BC,50,True
+shuffled_reversed,14,CABCAAC,Q,AB,B,AC,50,True
