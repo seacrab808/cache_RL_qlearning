@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Q-learning 캐시 교체 시연</title>
+<style>
+:root{--ink:#132335;--muted:#4f6474;--paper:#f1f5f7;--edge:#d7e2e8;--accent:#086a62;--soft:#e6f4ef;--navy:#10283a;
+--A:#2a9d8f;--B:#e9a23b;--C:#d1495b;--A-bg:#dff3ef;--B-bg:#fcefd8;--C-bg:#f9e0e3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+a{color:#075f65}
+header{background:var(--navy);color:#fff;padding:34px 20px 30px;border-bottom:5px solid #57c6ae}
+header .in,main{max-width:1180px;margin:auto}
+header h1{margin:6px 0 8px;font-size:clamp(1.5rem,3.6vw,2.3rem);letter-spacing:-.04em;line-height:1.2}
+header p{margin:0;color:#d3e8ea;max-width:80ch}
+header .over{font-size:.85rem;font-weight:700;color:#9ae6d4}
+header .links{margin-top:12px;display:flex;gap:16px;flex-wrap:wrap;font-size:.9rem}
+header .links a{color:#9ae6d4}
+main{padding:18px 16px 40px}
+section{background:#fff;border:1px solid var(--edge);border-radius:14px;padding:18px 20px;margin-bottom:16px}
+h2{font-size:1.25rem;margin:0 0 6px;letter-spacing:-.02em}
+h3{font-size:1rem;margin:14px 0 6px}
+.lead{color:var(--muted);margin:0 0 12px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--edge);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:7px 12px;font:inherit;font-size:.88rem;cursor:pointer;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--edge)}
+.seg button[aria-pressed=true]{background:var(--accent);color:#fff;font-weight:700}
+.btn{border:1px solid var(--edge);background:#fff;border-radius:9px;padding:7px 14px;font:inherit;font-size:.9rem;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+.btn:disabled{opacity:.5;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #177f9c;outline-offset:2px}
+label.small,.small{font-size:.85rem;color:var(--muted)}
+.badge{display:inline-flex;align-items:center;gap:6px;font-size:.82rem;font-weight:700;padding:3px 10px;border-radius:999px}
+.badge.ok{background:#e3f5ec;color:#11633e;border:1px solid #a9dcc0}
+.badge.bad{background:#fde8e8;color:#8f1d1d;border:1px solid #f2b8b8}
+.tl{display:flex;gap:2px;overflow:hidden;margin:8px 0 4px;padding:2px 0}
+.tl span{flex:0 0 auto;width:22px;height:26px;border-radius:4px;display:grid;place-items:center;font-size:.75rem;font-weight:700;color:#fff}
+.tl span.cur{outline:3px solid var(--ink);outline-offset:1px}
+.tl span.past{opacity:.38}
+.m-A{background:var(--A)}.m-B{background:var(--B)}.m-C{background:var(--C)}
+.scrub{width:100%}
+.grid2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid #e5edf1;vertical-align:middle}
+thead th{font-size:.78rem;color:var(--muted);font-weight:700;background:#f6f9fa}
+td.num,th.num{text-align:right}
+.sw{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:7px;vertical-align:middle}
+.slot{display:inline-grid;place-items:center;width:30px;height:28px;border-radius:6px;font-weight:800;font-size:.85rem;border:1px solid transparent;margin-right:3px}
+.slot.A{background:var(--A-bg);color:#17665c;border-color:#a8dbd2}.slot.B{background:var(--B-bg);color:#875a0f;border-color:#f1cf95}
+.slot.C{background:var(--C-bg);color:#8f2635;border-color:#efb3bc}.slot.empty{background:#f3f5f6;color:#aab5bd;border:1px dashed #cfd9de}
+.ev{font-size:.82rem;color:var(--muted);white-space:nowrap}
+td:first-child,th{white-space:nowrap}
+.ev.miss{color:#8f2635;font-weight:700}
+tr.diff td{background:#fff8e6}
+.chart{width:100%;height:auto;display:block;touch-action:none}
+.tip{position:absolute;pointer-events:none;background:#fff;border:1px solid var(--edge);border-radius:8px;padding:7px 9px;font-size:.8rem;box-shadow:0 4px 14px rgba(16,40,58,.12);display:none;white-space:nowrap;z-index:2}
+.chartbox{position:relative}
+.qbox{border:1px solid var(--edge);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.qbox h4{margin:0 0 6px;font-size:.9rem}
+.qv{display:flex;gap:8px;flex-wrap:wrap}
+.qv div{border:1px solid var(--edge);border-radius:8px;padding:5px 9px;font-size:.84rem;font-variant-numeric:tabular-nums}
+.qv div.pick{border-color:var(--accent);background:var(--soft);font-weight:700}
+.scroll{overflow-x:auto}
+.note{background:#edf5f9;border-left:4px solid #4a829e;padding:9px 13px;margin:12px 0 0;font-size:.88rem}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
+.kpi{border:1px solid var(--edge);border-radius:10px;padding:8px 11px}
+.kpi b{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums}
+.kpi span{font-size:.78rem;color:var(--muted)}
+@media(max-width:860px){.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<header><div class="in">
+<div class="over">서강대학교 강화학습개론 · 파이널 프로젝트 시연</div>
+<h1>Q-learning 캐시 교체 시연</h1>
+<p>가상 AI 모델 A·B·C가 슬롯 두 개를 나눠 쓸 때, 캐시가 가득 찬 상태에서 무엇을 내보내는지 정책별로 비교합니다. 재생은 실험에 실제로 쓴 평가 요청열과 저장된 Q표를 그대로 사용합니다.</p>
+<div class="links"><a href="../reports/report.html">전체 결과 보고서</a><a href="https://github.com/seacrab808/cache_RL_qlearning">GitHub 저장소</a></div>
+</div></header>
+<main>
+
+<section aria-labelledby="h-cond">
+<h2 id="h-cond">실험 조건</h2>
+<p class="lead">요청 순서와 모델별 재로딩 비용을 고르세요. 모든 비용은 합성 단위입니다.</p>
+<div class="row">
+<div class="seg" role="group" aria-label="요청 순서" id="seg-order">
+<button data-v="ordered" aria-pressed="true">순서 유지</button><button data-v="shuffled" aria-pressed="false">섞기</button></div>
+<div class="seg" role="group" aria-label="비용" id="seg-cost">
+<button data-v="equal" aria-pressed="false">동일 100/100/100</button><button data-v="weighted" aria-pressed="true">차등 50/150/300</button><button data-v="reversed" aria-pressed="false">뒤집기 300/150/50</button></div>
+</div>
+<div class="kpis" id="kpis"></div>
+<p class="small" id="summary-note"></p>
+</section>
+
+<section aria-labelledby="h-replay">
+<h2 id="h-replay">한 에피소드 재생</h2>
+<p class="lead">시드 10의 평가 에피소드 0(500요청)입니다. 노란 행은 이번 요청에서 정책들의 퇴출 선택이 갈린 경우입니다. <span id="verify"></span></p>
+<div class="row">
+<button class="btn primary" id="play">▶ 재생</button>
+<button class="btn" id="step">한 걸음</button>
+<button class="btn" id="nextdiff">다음 갈림길</button>
+<button class="btn" id="reset">처음으로</button>
+<label class="small">속도 <select id="speed"><option value="2">느리게</option><option value="8" selected>보통</option><option value="30">빠르게</option></select></label>
+<span class="small" id="stepinfo"></span>
+</div>
+<div class="tl" id="timeline" aria-hidden="true"></div>
+<input type="range" class="scrub" id="scrub" min="0" max="499" value="0" aria-label="요청 위치">
+<div class="grid2">
+<div>
+<div class="scroll"><table aria-label="정책별 상태">
+<thead><tr><th>정책</th><th>이번 요청 전 캐시<br><span style="font-weight:400">LRU → MRU</span></th><th>이번 요청</th><th class="num">누적 비용</th></tr></thead>
+<tbody id="rows"></tbody></table></div>
+</div>
+<div>
+<div class="chartbox"><svg class="chart" id="chart" viewBox="0 0 520 300" role="img" aria-label="정책별 누적 비용 그래프"></svg><div class="tip" id="tip"></div></div>
+<p class="small">누적 비용. 그래프를 누르면 그 위치로 이동합니다.</p>
+</div>
+</div>
+<h3>Q표 들여다보기</h3>
+<div class="grid2"><div id="qinspect"></div><div class="small" id="qexplain"></div></div>
+</section>
+
+<section aria-labelledby="h-train">
+<h2 id="h-train">브라우저에서 직접 학습해 보기</h2>
+<p class="lead">같은 시드의 학습 요청열 160개로 표 기반 Q-learning을 처음부터 학습합니다. 에피소드마다 검증 요청열 12개로 요청당 비용을 측정합니다.</p>
+<div class="row">
+<label class="small">할인율 γ <select id="gamma"><option value="0">0</option><option value="0.9" selected>0.9</option><option value="0.99">0.99</option></select></label>
+<button class="btn primary" id="train">▶ 학습 시작</button>
+<button class="btn" id="stop" disabled>정지</button>
+<span class="small" id="traininfo"></span>
+</div>
+<div class="grid2">
+<div class="chartbox"><svg class="chart" id="lc" viewBox="0 0 520 280" role="img" aria-label="학습 곡선"></svg></div>
+<div class="scroll"><table aria-label="자주 방문한 가득 찬 미스 상태의 Q값"><thead><tr><th>요청</th><th>캐시</th><th>직전 2요청</th><th>Q값 (퇴출 모델별)</th><th class="num">방문</th></tr></thead><tbody id="qtop"><tr><td colspan="5" class="small">학습을 시작하면 가장 자주 방문한 가득 찬 미스 상태가 여기에 표시됩니다.</td></tr></tbody></table></div>
+</div>
+<p class="note">학습률 α = max(0.05, n<sup>−0.6</sup>), 탐험률 ε는 0.4에서 0.05로 선형 감소, 보상은 −(재로딩 비용)/100입니다. 브라우저의 난수 생성기는 Python과 달라서 학습 결과가 저장된 Q표와 똑같지는 않습니다. 보고서의 수치는 Python 실험 결과입니다.</p>
+</section>
+</main>
+
+<script src="data.js"></script>
+<script>
+const D = window.DEMO_DATA, AUTO = -1, N = 'ABC';
+const POL = [
+  {k:'LRU', name:'LRU', color:'#8c8c86'},
+  {k:'CostOnly', name:'비용 전용', color:'#eb6834'},
+  {k:'Predictor', name:'다음 요청 예측', color:'#1baf7a'},
+  {k:'Q', name:'선택 Q', color:'#2a78d6'},
+  {k:'Q_gamma0', name:'Q γ=0', color:'#6250d6'},
+  {k:'Oracle', name:'Oracle(하한)', color:'#3d3d3a'}];
+const SUMPOL = [['LRU','LRU'],['Frequency','빈도×비용'],['Predictor','다음 요청 예측'],['CostOnly','비용 전용'],['Q','선택 Q'],['Oracle','Oracle']];
+const enc = s => [...s].map(c => N.indexOf(c));
+
+// ---------- environment (same rules as cache_rl.py) ----------
+const legal = (cache, r) => (cache.includes(r) || cache.length < 2) ? [AUTO] : [...cache].sort((a,b)=>a-b);
+function transition(cache, r, a, costs){
+  const hit = cache.includes(r), after = cache.slice();
+  if (hit) after.splice(after.indexOf(r),1); else if (a !== AUTO) after.splice(after.indexOf(a),1);
+  after.push(r);
+  return [after, hit ? 0 : costs[r]];
+}
+const LRU = {choose:(c,r)=> legal(c,r)[0]===AUTO ? AUTO : c[0]};
+const CostOnly = {choose:(c,r,h,costs)=> legal(c,r)[0]===AUTO ? AUTO : c.slice().sort((x,y)=>costs[x]-costs[y] || c.indexOf(x)-c.indexOf(y))[0]};
+function makePredictor(seqs){
+  const counts = new Map();
+  for (const s of seqs) for (let i=0;i<s.length;i++) for (let k=0;k<=Math.min(i,2);k++){
+    const key = s.slice(i-k,i).join(','); if(!counts.has(key)) counts.set(key,[0,0,0]); counts.get(key)[s[i]]++; }
+  return {choose(c,r,h,costs){
+    const acts = legal(c,r); if (acts[0]===AUTO) return AUTO;
+    let ctx = h.concat([r]).slice(-2);
+    while (!counts.has(ctx.join(',')) && ctx.length) ctx = ctx.slice(1);
+    const cnt = counts.get(ctx.join(','));
+    let best = acts[0]; for (const a of acts) if (cnt[a]*costs[a] < cnt[best]*costs[best]) best = a; return best; }};
+}
+const qkey = (r, c, h, a) => r + '|' + c.join(',') + '|' + h.join(',') + '|' + a;
+function tableQ(t){
+  const q = new Map(t.entries.map(e => [qkey(e[0], e[1], e[2], e[3]), e[4]]));
+  return {q, gamma:t.gamma, val(c,r,h,a){ return q.get(qkey(r,c,h.slice(-2),a)) ?? 0; },
+    choose(c,r,h){ const acts = legal(c,r); let best = acts[0], bv = this.val(c,r,h,best);
+      for (const a of acts){ const v = this.val(c,r,h,a); if (v > bv){ best = a; bv = v; } } return best; }};
+}
+function oraclePlan(seq, costs){
+  const n = seq.length, V = Array.from({length:n+1}, () => new Array(8).fill(0)), bits = m => [0,1,2].filter(x => m>>x&1);
+  for (let i=n-1;i>=0;i--) for (let m=0;m<8;m++){
+    const b = bits(m); if (b.length>2) continue; const r = seq[i];
+    if (m>>r&1) V[i][m] = V[i+1][m];
+    else if (b.length<2) V[i][m] = costs[r] + V[i+1][m|1<<r];
+    else V[i][m] = costs[r] + Math.min(...b.map(a => V[i+1][(m&~(1<<a))|1<<r]));
+  }
+  let m = 0; const acts = [];
+  for (let i=0;i<n;i++){ const r = seq[i], b = bits(m); let a = AUTO;
+    if (!(m>>r&1) && b.length===2){ a = b.reduce((x,y)=> V[i+1][(m&~(1<<y))|1<<r] < V[i+1][(m&~(1<<x))|1<<r] ? y : x); m &= ~(1<<a); }
+    m |= 1<<r; acts.push(a); }
+  return {total:V[0][0], choose:(c,r,h,costs,i)=> acts[i]};
+}
+function rollout(policy, seq, costs){
+  let cache = [], hist = [], cum = 0; const steps = [];
+  for (let i=0;i<seq.length;i++){ const r = seq[i], acts = legal(cache, r), a = policy.choose(cache, r, hist, costs, i);
+    const [after, d] = transition(cache, r, a, costs); cum += d;
+    steps.push({before:cache, r, a, full:acts[0]!==AUTO, hit:d===0, delay:d, after, cum, hist:hist.slice(-2)});
+    cache = after; hist.push(r); }
+  return steps;
+}
+
+// ---------- state ----------
+let order = 'ordered', costName = 'weighted', step = 0, timer = null, runs = {}, seq = [], costs = [];
+const cond = () => order + '_' + costName;
+const $ = id => document.getElementById(id);
+
+function build(){
+  costs = D.costs[costName]; seq = enc(D.workloads[order].test0);
+  const train = D.workloads[order].train.map(enc), oracle = oraclePlan(seq, costs);
+  const pols = {LRU, CostOnly, Predictor:makePredictor(train), Q:tableQ(D.q[cond()]), Q_gamma0:tableQ(D.q0[cond()]), Oracle:oracle};
+  runs = {}; for (const p of POL) runs[p.k] = {steps: rollout(pols[p.k], seq, costs), pol: pols[p.k]};
+  const exp = D.expected[cond()], bad = POL.filter(p => runs[p.k].steps.at(-1).cum !== exp[p.k]);
+  $('verify').innerHTML = bad.length ? `<span class="badge bad">저장 결과와 불일치: ${bad.map(p=>p.name).join(', ')}</span>`
+    : '<span class="badge ok">✓ 여섯 정책의 총비용이 저장된 실험 결과(metrics.csv)와 일치</span>';
+  renderSummary(); drawChart(); setStep(0);
+}
+
+function renderSummary(){
+  const s = D.summary[cond()], q = s.Q[0];
+  const pick = [['Q','선택 Q'],['CostOnly','비용 전용'],['Predictor','다음 요청 예측'],['LRU','LRU']];
+  $('kpis').innerHTML = pick.map(([k,l]) => `<div class="kpi"><span>${l}</span><b>${s[k][0].toFixed(3)}</b><span>95% CI [${s[k][1].toFixed(3)}, ${s[k][2].toFixed(3)}]${k==='Q'?'':' · Q와 차이 '+(q-s[k][0]>=0?'+':'−')+Math.abs(q-s[k][0]).toFixed(3)}</span></div>`).join('');
+  $('summary-note').textContent = `시드 10개 × 평가 30에피소드의 요청당 평균 비용입니다. Oracle 하한 ${s.Oracle[0].toFixed(3)}. 아래 재생은 그중 한 에피소드입니다.`;
+}
+
+function slot(m){ return m===undefined ? '<span class="slot empty">·</span>' : `<span class="slot ${N[m]}">${N[m]}</span>`; }
+function event(s){
+  if (s.hit) return '<span class="ev">적중</span>';
+  if (!s.full) return '<span class="ev">빈 슬롯에 적재</span>';
+  return `<span class="ev miss">미스 · ${N[s.a]} 퇴출</span>`;
+}
+
+function setStep(i){
+  step = Math.max(0, Math.min(seq.length-1, i)); $('scrub').value = step;
+  const cur = runs.Q.steps[step], differs = cur.full && new Set(POL.map(p => runs[p.k].steps[step].a)).size > 1;
+  $('rows').innerHTML = POL.map(p => { const s = runs[p.k].steps[step];
+    return `<tr class="${differs && s.full ? 'diff' : ''}"><td><span class="sw" style="background:${p.color}"></span>${p.name}</td>
+      <td>${slot(s.before[0])}${slot(s.before[1])}</td><td>${event(s)}</td><td class="num">${s.cum.toLocaleString()}</td></tr>`; }).join('');
+  const lo = Math.max(0, Math.min(step-12, seq.length-34));
+  $('timeline').innerHTML = seq.slice(lo, lo+34).map((m,j) => `<span class="m-${N[m]} ${lo+j===step?'cur':lo+j<step?'past':''}">${N[m]}</span>`).join('');
+  $('stepinfo').textContent = `${step+1} / ${seq.length}번째 요청 · ${N[seq[step]]} (비용 ${costs[seq[step]]})`;
+  const mk = $('chart').querySelector('#marker'); if (mk){ const x = X(step); mk.setAttribute('x1',x); mk.setAttribute('x2',x); }
+  renderQ(cur);
+}
+
+function renderQ(cur){
+  const box = (label, k) => { const s = runs[k].steps[step], t = runs[k].pol;
+    if (!s.full) return `<div class="qbox"><h4>${label}</h4><span class="small">이번 요청은 ${s.hit?'적중':'빈 슬롯 적재'}이라 고를 행동이 없습니다.</span></div>`;
+    const acts = legal(s.before, s.r);
+    return `<div class="qbox"><h4>${label} <span class="small">(γ=${t.gamma})</span></h4>
+      <div class="small">상태: 요청 ${N[s.r]}, 캐시 ${s.before.map(m=>N[m]).join('→')}, 직전 2요청 ${s.hist.map(m=>N[m]).join('')||'없음'}</div>
+      <div class="qv" style="margin-top:6px">${acts.map(a => `<div class="${a===s.a?'pick':''}">${N[a]} 퇴출: Q = ${t.val(s.before,s.r,s.hist,a).toFixed(4)}${a===s.a?' ✓':''}</div>`).join('')}</div></div>`; };
+  $('qinspect').innerHTML = box('선택 Q', 'Q') + box('Q γ=0', 'Q_gamma0');
+  $('qexplain').innerHTML = cur.full
+    ? `지금은 캐시가 가득 찬 미스라서 무엇을 내보내도 이번 요청의 비용은 ${costs[cur.r]}로 같습니다. 차이는 다음 요청부터 생깁니다. <br><br>γ=0이면 학습 후 두 행동의 Q값이 똑같이 −${(costs[cur.r]/100).toFixed(2)}가 되어, 동점 규칙(A→B→C)대로 ID가 앞선 모델을 내보냅니다. 비용을 뒤집은 조건에서 이 규칙이 가장 비싼 A를 내보내 비용이 크게 늘어납니다.`
+    : '캐시가 가득 찬 상태에서 미스가 날 때만 정책이 행동을 고릅니다. "다음 갈림길" 버튼으로 정책들의 선택이 갈리는 지점으로 이동해 보세요.';
+}
+
+// ---------- cumulative cost chart ----------
+const CW = 520, CH = 300, PL = 46, PR = 12, PT = 12, PB = 30;
+const X = i => PL + (CW-PL-PR) * i/(seq.length-1);
+let Ymax = 1; const Y = v => CH-PB - (CH-PT-PB) * v/Ymax;
+function drawChart(){
+  Ymax = Math.ceil(Math.max(...POL.map(p => runs[p.k].steps.at(-1).cum))/10000)*10000;
+  let g = '';
+  for (let k=0;k<=4;k++){ const v = Ymax*k/4, y = Y(v); g += `<line x1="${PL}" x2="${CW-PR}" y1="${y}" y2="${y}" stroke="#e5edf1"/><text x="${PL-6}" y="${y+4}" text-anchor="end" font-size="11" fill="#6b7d8a">${(v/1000).toLocaleString()}k</text>`; }
+  for (const t of [0,100,200,300,400,499]) g += `<text x="${X(t)}" y="${CH-10}" text-anchor="middle" font-size="11" fill="#6b7d8a">${t+1}</text>`;
+  for (const p of POL){ const st = runs[p.k].steps; let d = '';
+    for (let i=0;i<st.length;i+=2) d += (i?'L':'M') + X(i).toFixed(1) + ' ' + Y(st[i].cum).toFixed(1);
+    d += 'L' + X(st.length-1).toFixed(1) + ' ' + Y(st.at(-1).cum).toFixed(1);
+    g += `<path d="${d}" fill="none" stroke="${p.color}" stroke-width="2" stroke-linejoin="round"/>`; }
+  g += `<line id="marker" x1="${X(step)}" x2="${X(step)}" y1="${PT}" y2="${CH-PB}" stroke="#132335" stroke-width="1.2" stroke-dasharray="3 3"/>`;
+  g += `<line id="hover" y1="${PT}" y2="${CH-PB}" stroke="#9aa9b4" stroke-width="1" visibility="hidden"/>`;
+  $('chart').innerHTML = g;
+}
+function chartIndex(ev){ const svg = $('chart'), r = svg.getBoundingClientRect(), x = (ev.clientX - r.left) * CW / r.width;
+  return Math.round(Math.max(0, Math.min(1, (x-PL)/(CW-PL-PR))) * (seq.length-1)); }
+$('chart').addEventListener('pointermove', ev => { const i = chartIndex(ev), h = $('chart').querySelector('#hover'), tip = $('tip');
+  h.setAttribute('x1', X(i)); h.setAttribute('x2', X(i)); h.setAttribute('visibility','visible');
+  tip.innerHTML = `<b>${i+1}번째 요청</b><br>` + POL.map(p => `<span class="sw" style="background:${p.color}"></span>${p.name} ${runs[p.k].steps[i].cum.toLocaleString()}`).join('<br>');
+  const box = $('chart').getBoundingClientRect(), px = ev.clientX - box.left;
+  tip.style.display = 'block'; tip.style.left = Math.min(px + 14, box.width - tip.offsetWidth - 4) + 'px'; tip.style.top = '8px'; });
+$('chart').addEventListener('pointerleave', () => { $('tip').style.display = 'none'; const h = $('chart').querySelector('#hover'); if (h) h.setAttribute('visibility','hidden'); });
+$('chart').addEventListener('click', ev => setStep(chartIndex(ev)));
+
+// ---------- controls ----------
+function stopPlay(){ clearInterval(timer); timer = null; $('play').textContent = '▶ 재생'; }
+$('play').onclick = () => { if (timer) return stopPlay();
+  $('play').textContent = '❚❚ 일시정지';
+  timer = setInterval(() => { if (step >= seq.length-1) return stopPlay(); setStep(step+1); }, 1000/+$('speed').value); };
+$('speed').onchange = () => { if (timer){ stopPlay(); $('play').click(); } };
+$('step').onclick = () => { stopPlay(); setStep(step+1); };
+$('reset').onclick = () => { stopPlay(); setStep(0); };
+$('nextdiff').onclick = () => { stopPlay();
+  for (let i=step+1;i<seq.length;i++) if (runs.Q.steps[i].full && new Set(POL.map(p => runs[p.k].steps[i].a)).size > 1) return setStep(i);
+  setStep(seq.length-1); };
+$('scrub').oninput = e => { stopPlay(); setStep(+e.target.value); };
+for (const [id, set] of [['seg-order', v => order = v], ['seg-cost', v => costName = v]])
+  $(id).addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; stopPlay();
+    $(id).querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', x === b)); set(b.dataset.v); build(); resetTraining(); });
+document.addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+  if (e.key === 'ArrowRight'){ stopPlay(); setStep(step+1); } if (e.key === 'ArrowLeft'){ stopPlay(); setStep(step-1); } });
+
+// ---------- in-browser training (same update rule as QLearning.train) ----------
+function mulberry32(a){ return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a);
+  t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+let tr = null;
+function evalMean(policy, seqs, c){ let s = 0; for (const q of seqs) s += rollout(policy, q, c).at(-1).cum / q.length; return s / seqs.length; }
+function resetTraining(){ if (tr) tr.stop = true; tr = null; $('train').disabled = false; $('stop').disabled = true; $('traininfo').textContent = '';
+  $('qtop').innerHTML = '<tr><td colspan="5" class="small">학습을 시작하면 가장 자주 방문한 가득 찬 미스 상태가 여기에 표시됩니다.</td></tr>'; drawLC([]); }
+function drawLC(points){
+  const W = 520, H = 280, L = 46, R = 92, T = 12, B = 30, c = D.costs[costName];
+  const val = D.workloads[order].validation.map(enc);
+  if (!drawLC.base || drawLC.base.key !== cond()) drawLC.base = {key: cond(), lru: evalMean(LRU, val, c), cost: evalMean(CostOnly, val, c)};
+  const base = drawLC.base, ys = points.map(p => p[1]).concat([base.lru, base.cost]);
+  const lo = Math.floor(Math.min(...ys)/5)*5, hi = Math.ceil(Math.max(...ys)/5)*5 || 1;
+  const x = e => L + (W-L-R) * (e-1)/159, y = v => H-B - (H-T-B) * (v-lo)/((hi-lo)||1);
+  let g = '';
+  for (let k=0;k<=4;k++){ const v = lo + (hi-lo)*k/4; g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="#e5edf1"/><text x="${L-6}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#6b7d8a">${v.toFixed(0)}</text>`; }
+  for (const e of [1,40,80,120,160]) g += `<text x="${x(e)}" y="${H-10}" text-anchor="middle" font-size="11" fill="#6b7d8a">${e}</text>`;
+  for (const [v, col, lab] of [[base.lru,'#8c8c86','LRU'],[base.cost,'#eb6834','비용 전용']])
+    g += `<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="${col}" stroke-width="1.5" stroke-dasharray="5 4"/><text x="${W-R+6}" y="${y(v)+4}" font-size="11" fill="#2b2b29">${lab} ${v.toFixed(1)}</text>`;
+  if (points.length){ g += `<path d="${points.map((p,i)=>(i?'L':'M')+x(p[0]).toFixed(1)+' '+y(p[1]).toFixed(1)).join('')}" fill="none" stroke="#2a78d6" stroke-width="2"/>`;
+    const lp = points.at(-1); g += `<circle cx="${x(lp[0])}" cy="${y(lp[1])}" r="4" fill="#2a78d6" stroke="#fff" stroke-width="2"/><text x="${W-R+6}" y="${y(lp[1])+4}" font-size="11" font-weight="700" fill="#2b2b29">Q ${lp[1].toFixed(1)}</text>`; }
+  g += `<text x="${L}" y="${H-B+26}" font-size="0"></text>`;
+  $('lc').innerHTML = g + `<text x="${(L+W-R)/2}" y="${H-1}" text-anchor="middle" font-size="10" fill="#6b7d8a">학습 에피소드 · 세로축: 검증 요청당 비용</text>`;
+}
+function showTop(model){
+  const rows = [...model.visits.entries()].filter(([k]) => !k.endsWith('|-1')).map(([k,n]) => [k.split('|').slice(0,3).join('|'), n]);
+  const agg = new Map(); for (const [s,n] of rows) agg.set(s, (agg.get(s)||0) + n);
+  const top = [...agg.entries()].sort((a,b) => b[1]-a[1]).slice(0, 8);
+  $('qtop').innerHTML = top.map(([s,n]) => { const [r,c,h] = s.split('|'), cache = c.split(',').map(Number);
+    const qs = cache.slice().sort().map(a => { const v = model.q.get(s+'|'+a) ?? 0; return `${N[a]}: ${v.toFixed(3)}`; }).join(' · ');
+    return `<tr><td>${slot(+r)}</td><td>${cache.map(m=>slot(m)).join('')}</td><td>${h ? h.split(',').map(m=>N[m]).join('') : '—'}</td><td style="font-variant-numeric:tabular-nums">${qs}</td><td class="num">${n.toLocaleString()}</td></tr>`; }).join('');
+}
+$('train').onclick = () => {
+  resetTraining(); const gamma = +$('gamma').value, c = D.costs[costName], trainSeqs = D.workloads[order].train.map(enc), val = D.workloads[order].validation.map(enc);
+  const rng = mulberry32(400000000 + D.seed), model = {q:new Map(), visits:new Map(), gamma};
+  const get = (k) => model.q.get(k) ?? 0;
+  const policy = {choose(cache, r, h){ const acts = legal(cache, r); let best = acts[0], bv = get(qkey(r,cache,h.slice(-2),best));
+    for (const a of acts){ const v = get(qkey(r,cache,h.slice(-2),a)); if (v > bv){ best = a; bv = v; } } return best; }};
+  tr = {stop:false}; const me = tr, points = []; let ep = 0;
+  $('train').disabled = true; $('stop').disabled = false;
+  function episode(){
+    const s = trainSeqs[ep], eps = Math.max(.05, .4*(1 - ep/trainSeqs.length)); let cache = [], hist = [];
+    for (let i=0;i<s.length;i++){ const r = s[i], acts = legal(cache, r);
+      const a = rng() < eps ? acts[Math.floor(rng()*acts.length)] : policy.choose(cache, r, hist);
+      const [after, d] = transition(cache, r, a, c), key = qkey(r, cache, hist.slice(-2), a); hist.push(r);
+      let fut = 0; if (i+1 < s.length){ const nr = s[i+1]; fut = Math.max(...legal(after, nr).map(b => get(qkey(nr, after, hist.slice(-2), b)))); }
+      const n = (model.visits.get(key)||0) + 1; model.visits.set(key, n);
+      const alpha = Math.max(.05, n ** -.6), old = get(key); model.q.set(key, old + alpha*(-d/100 + gamma*fut - old)); cache = after; }
+    ep++; points.push([ep, evalMean(policy, val, c)]);
+  }
+  function tick(){ if (me.stop) return; for (let k=0;k<2 && ep<trainSeqs.length;k++) episode();
+    drawLC(points); showTop(model);
+    $('traininfo').textContent = `에피소드 ${ep}/160 · ε=${Math.max(.05,.4*(1-(ep-1)/160)).toFixed(3)} · Q표 항목 ${model.q.size}개`;
+    if (ep < trainSeqs.length) requestAnimationFrame(tick);
+    else { const test = rollout(policy, seq, c).at(-1).cum, saved = runs.Q.steps.at(-1).cum;
+      $('traininfo').textContent += ` · 완료. 재생 에피소드 비용: 브라우저 학습 Q ${(test/500).toFixed(3)} / 저장된 Q ${(saved/500).toFixed(3)} / 비용 전용 ${(runs.CostOnly.steps.at(-1).cum/500).toFixed(3)}`;
+      $('train').disabled = false; $('stop').disabled = true; } }
+  requestAnimationFrame(tick);
+};
+$('stop').onclick = () => { if (tr) tr.stop = true; $('train').disabled = false; $('stop').disabled = true; };
+
+build(); drawLC([]);
+</script>
+</body>
+</html>
