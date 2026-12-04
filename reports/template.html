@@ -1,0 +1,130 @@
+<!-- Reusable sections for build_report.py -->
+<style>
+:root{color-scheme:light;--ink:#132335;--muted:#465b6b;--paper:#f1f5f7;--edge:#d7e2e8;--accent:#086a62;--soft:#e6f4ef;--navy:#10283a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.72 system-ui,"Malgun Gothic","Apple SD Gothic Neo",sans-serif}a{color:#075f65;text-underline-offset:.2em}a:focus-visible,summary:focus-visible{outline:3px solid #177f9c;outline-offset:3px}header{background:var(--navy);color:white;padding:62px 24px 55px;border-bottom:6px solid #57c6ae}header .inner{max-width:1160px;margin:auto}header p{max-width:74ch;color:#d3e8ea}header .over{margin:0;font-size:.86rem;font-weight:700;color:#9ae6d4}h1{font-size:clamp(2rem,5vw,3.5rem);line-height:1.17;letter-spacing:-.055em;margin:14px 0 17px}h2{font-size:clamp(1.4rem,3vw,2rem);line-height:1.25;letter-spacing:-.035em;margin:0 0 17px}h3{font-size:1.15rem;margin:26px 0 9px}h4{margin:17px 0 4px}p{margin:10px 0 15px}.meta{font-size:.9rem;display:flex;gap:8px 24px;flex-wrap:wrap;color:#d3e8ea}.shell{display:grid;grid-template-columns:205px minmax(0,1fr);gap:24px;max-width:1208px;padding:25px 24px 48px;margin:auto}nav{position:sticky;top:14px;align-self:start;max-height:calc(100vh - 28px);overflow:auto;padding:14px 12px;background:white;border:1px solid var(--edge);border-radius:12px}nav strong{display:block;padding:2px 8px 6px}nav a{display:block;padding:5px 8px;border-radius:5px;text-decoration:none;color:var(--muted);font-size:.91rem}nav a:hover{background:var(--soft);color:var(--accent)}main{min-width:0}section{margin:0 0 20px;padding:clamp(18px,3vw,31px);border-radius:16px;background:white;border:1px solid var(--edge);scroll-margin:12px}.summary{background:#f6fcfa;border-color:#b6ded3}.note{background:#edf5f9;border-left:4px solid #4a829e;padding:11px 15px;margin:14px 0}.callout{background:var(--soft);border-left:4px solid var(--accent);padding:12px 15px;margin:14px 0}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:18px 0}.card{padding:11px 13px;background:white;border:1px solid var(--edge);border-radius:8px}.card strong{display:block;font-size:1.27rem;color:var(--accent);font-variant-numeric:tabular-nums}.card span,.small,figcaption,caption{font-size:.88rem;color:var(--muted)}.tablebox{overflow:auto;border:1px solid var(--edge);border-radius:8px;margin:12px 0 16px}table{border-collapse:collapse;width:100%;font-size:.88rem;font-variant-numeric:tabular-nums}caption{text-align:left;padding:8px 11px;background:#f6f9fa}th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #e5edf1}thead th{background:#eef4f6;color:#273f50}tbody tr:last-child>*{border-bottom:0}.numeric td{white-space:nowrap}.wide{min-width:800px}.key-row>*{background:#edf9f4}code,pre{font-family:ui-monospace,Consolas,monospace}code{overflow-wrap:anywhere}pre{overflow:auto;padding:13px 15px;border-radius:8px;background:#112637;color:#eaf5f9;font-size:.83rem;line-height:1.6}summary{cursor:pointer;font-weight:700;color:#075f65}details{margin:14px 0;border:1px solid var(--edge);border-radius:8px;padding:10px 13px}ul,ol{padding-left:1.45em}li+li{margin-top:.34em}figure{margin:17px 0}.bars{display:grid;gap:7px;margin:10px 0}.bar{display:grid;grid-template-columns:minmax(82px,145px) 1fr 63px;align-items:center;gap:9px;font-size:.9rem}.bar i{display:block;height:12px;border-radius:2px;background:#5d7f91;width:var(--w)}.bar b{text-align:right;font-variant-numeric:tabular-nums}.bar.q i{background:#097468}.bar.oracle i{background:#81996d}.equation{padding:9px 12px;background:#f0f6f8;border-radius:6px;font-size:.92rem}.jump{display:inline-block;margin-top:8px}.flow{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:12px 0}.flow span{background:#ecf5f6;border:1px solid #d4e6ea;padding:5px 8px;border-radius:5px}.status{font-size:.84rem;font-weight:700;color:#075f65}.toc-print{display:none}
+@media(max-width:800px){.shell{display:block;padding:15px 12px 30px}nav{position:static;margin-bottom:14px;max-height:none;display:flex;flex-wrap:wrap}nav strong{width:100%}header{padding:36px 16px 30px}section{scroll-margin:6px}}
+@media(max-width:480px){.cards{grid-template-columns:1fr}.bars .bar{grid-template-columns:88px 1fr 55px;gap:5px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{body,section{background:white;color:#111}header{background:white;color:#111;padding:0 0 12px;border-bottom:2px solid #333}header p,header .over,.meta{color:#222}.shell{display:block;max-width:none;padding:12px 0}nav,.jump{display:none}section{border:0;padding:9px 0;margin-bottom:12px}h2,h3{break-after:avoid}tr,figure{break-inside:avoid}.tablebox,pre{overflow:visible}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eef2f4;color:#111}.wide{min-width:0}table{font-size:8pt}th,td{padding:3px 4px}.numeric td{white-space:normal}a{color:#111}.bar i{border:1px solid #333;print-color-adjust:exact}.toc-print{display:block}}
+</style>
+<section id="environment">
+<h2>환경과 알고리즘</h2>
+<div class="flow" aria-label="요청 처리 순서"><span>현재 모델 요청</span> → <span>캐시 적중 여부 확인</span> → <span>가득 찬 미스에서만 교체 선택</span> → <span>비용·다음 상태 기록</span></div>
+<ul><li><strong>환경</strong>은 동일 크기의 모델 3개, RAM 2슬롯, 에피소드마다 빈 캐시 시작이다. 적중 시 비용 0이고 최근 사용 순서를 갱신한다. 미스 시 요청 모델의 로딩 비용을 한 번 지불한다. 빈 슬롯에는 자동 적재하고, 가득 차면 상주 모델 하나를 교체한다. 요청 모델은 반드시 적재하며 선인출·적재 생략·동시 실행은 환경 가정에서 제외한다.</li>
+<li><strong>관측</strong>은 현재 요청, 교체 전 캐시의 최근성 순서(LRU→MRU), 현재 요청 직전 두 요청이다. 온라인 정책은 정책별로 허용된 현재·과거 정보만 사용한다. 템플릿 ID·작업 경계·미래 요청·평가 통계는 제공하지 않는다.</li>
+<li><strong>행동과 보상</strong>은 적중·빈 슬롯에서 자동 행동 −1, 가득 찬 미스에서 퇴출 모델 ID다. 한 요청이 한 스텝이고 보상은 −재로딩 비용/100이다. 종료 상태의 미래 가치는 0이고 다음 상태의 유효한 행동만 최대화한다.</li>
+<li><strong>학습과 평가</strong>는 표 기반 Q-learning을 직접 구현했다. 비용 조건별로 별도 학습한다. 학습률은 α=max(0.05, n<sup>−0.6</sup>)(n은 해당 상태·행동 방문 횟수), 탐험률은 ε=max(0.05, 0.4·(1−(e−1)/N))이다. 평가는 마지막 학습 Q표를 고정해 탐험과 갱신 없이 수행했다. 미방문 Q값은 0이고 Q와 휴리스틱의 동점은 A→B→C 순으로 처리한다.</li></ul>
+<p class="equation"><code>Q(s,a) ← Q(s,a) + α[r + γ max(유효 a′) Q(s′,a′) − Q(s,a)]</code></p>
+<div class="tablebox"><table><thead><tr><th scope="col">정책</th><th scope="col">교체 기준</th><th scope="col">검증 선택</th></tr></thead><tbody>
+<tr><th scope="row">LRU</th><td>가장 오래전에 쓴 상주 모델을 퇴출한다.</td><td>없음</td></tr>
+<tr><th scope="row">Frequency</th><td>현재 요청까지 최근 W개 출현 횟수 × 모델 비용이 최소인 상주 모델을 퇴출한다.</td><td>W ∈ {5, 10, 20}</td></tr>
+<tr><th scope="row">Predictor</th><td>학습 요청열로 최근 두 요청(현재 포함)의 다음 요청 확률을 추정한 뒤 확률 × 비용을 최소화한다. 미관측 문맥은 최근 한 요청→전체 빈도로 대체한다. 두 후보의 분모가 공통이라 원시 빈도 × 비용으로 비교할 수 있다. 에피소드 경계에서 문맥을 초기화한다.</td><td>없음</td></tr>
+<tr><th scope="row">Q</th><td>현재 요청, 캐시 최근성, 직전 두 요청으로 행동 가치를 학습한다.</td><td>γ ∈ {0, 0.9, 0.99}</td></tr>
+<tr><th scope="row">Q_no_history</th><td>Q 상태에서 명시적 직전 두 요청만 뺀다. 캐시 최근성은 남는다.</td><td>같은 γ 후보군. 독립 선택과 고정 γ 비교를 모두 기록</td></tr>
+<tr><th scope="row">Oracle</th><td>전체 요청열을 아는 후방 동적 계획법으로 (요청 시점, 적재 집합)별 최소 누적 비용을 계산한다. 모델마다 다른 비용을 직접 반영한다.</td><td>미래 정보를 사용하는 비용 하한</td></tr>
+</tbody></table></div>
+<p>Oracle은 같은 강제 적재 규칙에서 달성할 수 있는 최선의 총비용을 계산한다. 온라인 정책의 적중률이나 모델별 미스 분해와는 비교하지 않는다.</p>
+</section>
+<section id="protocol">
+<h2>실험 설계</h2>
+<p>ABC·AB·BC를 같은 확률로 독립 추출해 연결한 뒤 500개 요청에서 자른다. 각 요청열에 대해 무작위 순열 짝을 생성한다. 짝 사이 A·B·C 개수는 정확히 같고, 섞은 뒤 우연히 생긴 국소 패턴도 유지한다. 원본과 섞기 짝은 같은 분할에 둔다. 시드와 실제 요청열을 저장했다.</p>
+<div class="tablebox"><table><thead><tr><th scope="col">실험</th><th scope="col">요청열</th><th scope="col">A·B·C 비용</th><th scope="col">조건 이름</th></tr></thead><tbody>
+<tr><th scope="row">주 실험</th><td>순서 유지 / 섞기</td><td>100 / 100 / 100</td><td>ordered_equal / shuffled_equal</td></tr>
+<tr><th scope="row">주 실험</th><td>순서 유지 / 섞기</td><td>50 / 150 / 300</td><td>ordered_weighted / shuffled_weighted</td></tr>
+<tr><th scope="row">비용 민감도</th><td>순서 유지 / 섞기</td><td>300 / 150 / 50</td><td>ordered_reversed / shuffled_reversed</td></tr>
+</tbody></table></div>
+<ul><li>파일럿 시드 0~2. 본실험과 민감도 시드 10~19. 본 평가의 시드별 분할은 학습 160, 검증 12, 평가 30에피소드다. 파일럿 뒤 CPU 예산을 고려해 학습량을 확정했다.</li><li>학습·검증·평가의 난수와 요청열을 분리한다. 같은 시드·조건의 모든 정책에 같은 평가 요청열을 적용한다. 평가 설정을 고정한 뒤 본실험과 민감도 실험을 각각 한 번 실행했다.</li><li>주 지표는 요청당 평균 합성 재로딩 비용이다. 적중률, 모델별 미스 횟수와 비용, Oracle 대비 비용 차이는 보조 지표다. 요청당 비용의 시드 내 30에피소드 평균을 만들고, 10개 시드의 평균 또는 짝지은 차이에 95% t 신뢰구간을 적용했다.</li><li>구간에 0이 들어가면 이번 비교에서 우열이 명확하지 않다고 해석한다. 개별 요청을 독립 표본으로 세지 않았다. 여러 비교의 구간을 보고하며 다중 비교 보정은 적용하지 않았다.</li></ul>
+</section>
+<section id="results">
+<h2>결과 전체</h2>
+<p>대괄호는 시드 수준 95% t 신뢰구간이다. 정책 차이를 Q−비교 정책으로 표시한 표에서는 음수가 Q의 비용이 낮다는 뜻이다. Q−Oracle은 CSV에서 보고한 값이며, 반올림된 평균끼리 다시 빼면 마지막 자리가 0.001 차이 날 수 있다.</p>
+<div class="tablebox" tabindex="0" role="region" aria-label="표 1. 여섯 조건의 요청당 합성 비용 및 짝지은 차이"><table class="numeric wide"><caption>표 1. 여섯 조건의 요청당 합성 비용 및 짝지은 차이</caption><thead><tr><th scope="col">조건</th><th scope="col">Q 평균 [CI]</th><th scope="col">Oracle</th><th scope="col">Q−Oracle</th><th scope="col">Q−LRU [CI]</th><th scope="col">Q−빈도 [CI]</th><th scope="col">Q−예측 [CI]</th></tr></thead><tbody><tr><th scope="row">ordered_equal</th><td>39.199 [38.808, 39.591]</td><td>32.577</td><td>6.623</td><td>−18.324 [−18.686, −17.962]</td><td>−1.109 [−1.527, −0.692]</td><td>−0.542 [−1.012, −0.072]</td></tr>
+<tr><th scope="row">shuffled_equal</th><td>29.017 [28.715, 29.318]</td><td>21.763</td><td>7.254</td><td>−3.042 [−3.317, −2.767]</td><td>−2.090 [−2.417, −1.763]</td><td>0.087 [−0.115, 0.290]</td></tr>
+<tr class="key-row"><th scope="row">ordered_weighted</th><td>57.369 [57.118, 57.620]</td><td>46.642</td><td>10.727</td><td>−38.425 [−38.841, −38.008]</td><td>−0.968 [−1.136, −0.800]</td><td>−9.902 [−10.234, −9.570]</td></tr>
+<tr><th scope="row">shuffled_weighted</th><td>34.825 [34.540, 35.110]</td><td>30.042</td><td>4.783</td><td>−18.778 [−19.213, −18.344]</td><td>−4.476 [−4.667, −4.284]</td><td>0.000 [0.000, 0.000]</td></tr>
+<tr><th scope="row">ordered_reversed</th><td>57.896 [57.613, 58.179]</td><td>46.877</td><td>11.019</td><td>−38.034 [−38.423, −37.646]</td><td>−2.543 [−2.760, −2.326]</td><td>0.131 [−0.007, 0.269]</td></tr>
+<tr><th scope="row">shuffled_reversed</th><td>34.917 [34.654, 35.181]</td><td>30.017</td><td>4.900</td><td>−18.751 [−19.269, −18.233]</td><td>−5.609 [−5.844, −5.373]</td><td>−0.002 [−0.005, 0.002]</td></tr></tbody></table></div>
+<h3>모델별 비용과 비교 정책</h3>
+<p>같은 요청열의 비용 매핑만 바꿔 별도로 학습했다. 절대 비용은 미스 횟수와 모델별 비용에 함께 좌우되므로 정책 비교는 조건 안에서 수행한다. 가장 큰 Q−Predictor 격차는 순서 유지·차등 비용에서 관측됐다. 비용을 뒤집은 순서 유지 조건에서는 Q−Predictor가 0.131 [−0.007, 0.269]였다. 주 실험의 순서 유지·동일 비용에서 관측된 Q−Predictor 차이는 −0.542 [−1.012, −0.072]로 절대 크기가 작다.</p>
+<figure aria-labelledby="costchart">
+<h4 id="costchart">순서 유지·차등 비용의 정책 평균</h4>
+<div class="bars">
+<div class="bar"><span>LRU</span><i style="--w:95.794%"></i><b>95.794</b></div>
+<div class="bar"><span>다음 요청 예측</span><i style="--w:67.271%"></i><b>67.271</b></div>
+<div class="bar"><span>빈도×비용</span><i style="--w:58.337%"></i><b>58.337</b></div>
+<div class="bar q"><span>선택 Q</span><i style="--w:57.369%"></i><b>57.369</b></div>
+<div class="bar oracle"><span>Oracle</span><i style="--w:46.642%"></i><b>46.642</b></div>
+</div>
+<figcaption>막대의 전체 폭은 요청당 합성 비용 100이다. 값은 <code>results/main/summary.csv</code>의 정책 평균이다. 짝지은 신뢰구간은 표 1에 제시했다.</figcaption>
+</figure>
+<p>Q의 비용은 LRU 대비 약 40.1%, Predictor 대비 14.7%, Frequency 대비 1.7% 낮다. A·B·C의 미스 횟수에 각 비용을 곱해 합하면 총비용이 된다. 저장된 모델별 미스 비용 합은 CSV 총비용과 일치했다. 모델별 분해 그림은 <code>results/main/figures/figure3_miss_decomposition.png</code>에 있다.</p>
+<h3>명시적 요청 기록의 추가 효과</h3>
+<p>이 절에서 <strong>기록 이익 = Q_no_history−Q</strong>로 정의한다. 양수이면 명시적 두 요청을 추가한 Q의 비용이 더 낮다. 아래 첫 표는 이 이익의 순서 유지−섞기 차이이며, 두 번째 표의 기존 보고값은 Q−Q_no_history를 사용한다. 순서 유지·동일 비용에서 독립적으로 검증 선택한 두 정책의 Q−Q_no_history는 <strong>0.188 [−0.352, 0.728]</strong>이다.</p>
+<div class="tablebox" tabindex="0" role="region" aria-label="표 2. 검증으로 γ를 각각 선택한 기록 이익의 차이"><table class="numeric"><caption>표 2. 검증으로 γ를 각각 선택한 기록 이익의 차이</caption><thead><tr><th scope="col">비용</th><th scope="col">기록 이익의 순서 유지−섞기 [CI]</th></tr></thead><tbody><tr><th scope="row">equal</th><td>−0.098 [−0.665, 0.469]</td></tr>
+<tr><th scope="row">weighted</th><td>0.005 [−0.005, 0.014]</td></tr>
+<tr><th scope="row">reversed</th><td>0.062 [−0.105, 0.229]</td></tr></tbody></table></div>
+<div class="tablebox" tabindex="0" role="region" aria-label="표 3. γ=0.9로 고정했을 때의 기록 비교"><table class="numeric"><caption>표 3. γ=0.9로 고정했을 때의 기록 비교</caption><thead><tr><th scope="col">조건</th><th scope="col">Q−Q_no_history [CI]</th></tr></thead><tbody><tr><th scope="row">ordered_equal</th><td>−0.099 [−0.665, 0.468]</td></tr>
+<tr><th scope="row">shuffled_equal</th><td>0.090 [−0.112, 0.292]</td></tr>
+<tr class="key-row"><th scope="row">ordered_weighted</th><td>0.607 [−0.428, 1.642]</td></tr>
+<tr><th scope="row">shuffled_weighted</th><td>0.000 [0.000, 0.000]</td></tr>
+<tr><th scope="row">ordered_reversed</th><td>−0.072 [−0.236, 0.091]</td></tr>
+<tr><th scope="row">shuffled_reversed</th><td>0.000 [0.000, 0.000]</td></tr></tbody></table></div>
+<p><code>paired_comparisons.csv</code>에는 고정 γ=0, 0.9, 0.99의 기록 비교가 모두 저장되었다. 캐시의 가장 최근 모델 자체가 직전 요청 정보를 담을 수 있으므로 이 비교는 명시적 기록의 추가 효과를 측정한다. 표 2와 3에서 차이는 명확하지 않았다.</p>
+<p>학습 요청열에서 계산한 최근 두 요청 조건부 경험 엔트로피는 순서 유지 <strong>0.675 bits</strong>, 섞기 <strong>1.532 bits</strong>였다. 에피소드 평균이며 표본 편향 보정을 적용하지 않았다. 이는 합성 순서의 예측 가능성을 진단하는 지표다. 섞기는 인접 반복과 전이 빈도도 바꾸므로 한 종류의 장기 패턴으로 효과를 좁혀 해석할 수 없다.</p>
+<h3>미래 비용과 할인율</h3>
+<p>가득 찬 미스에서 어느 모델을 내보내든 현재 보상은 같다. γ=0의 이론적 즉시 행동 가치는 동일하며 A→B→C 동점 처리는 비용 매핑에 따라 유리하거나 불리할 수 있다. 유한 학습에서 방문 횟수가 다르면 저장된 두 Q값은 이론적 동점과 달라질 수 있다. γ&gt;0은 이후 요청의 보상을 반영한다.</p>
+<div class="tablebox" tabindex="0" role="region" aria-label="표 4. 고정 γ=0과 검증 선택 Q의 비교"><table class="numeric"><caption>표 4. 고정 γ=0과 검증 선택 Q의 비교</caption><thead><tr><th scope="col">조건</th><th scope="col">선택 Q−γ=0 [CI]</th><th scope="col">선택 시드 수 (0 / 0.9 / 0.99)</th></tr></thead><tbody><tr><th scope="row">ordered_equal</th><td>−17.767 [−18.259, −17.274]</td><td>0 / 9 / 1</td></tr>
+<tr><th scope="row">shuffled_equal</th><td>−5.416 [−5.694, −5.138]</td><td>0 / 10 / 0</td></tr>
+<tr class="key-row"><th scope="row">ordered_weighted</th><td>−0.001 [−0.012, 0.010]</td><td>6 / 1 / 3</td></tr>
+<tr><th scope="row">shuffled_weighted</th><td>0.000 [0.000, 0.000]</td><td>10 / 0 / 0</td></tr>
+<tr><th scope="row">ordered_reversed</th><td>−69.921 [−70.707, −69.135]</td><td>0 / 9 / 1</td></tr>
+<tr><th scope="row">shuffled_reversed</th><td>−42.218 [−43.002, −41.433]</td><td>0 / 9 / 1</td></tr></tbody></table></div>
+<p>순서 유지·차등 비용에서는 6개 시드가 γ=0을 선택했고, 차이는 −0.001이었다. 순서 유지·비용 뒤집기에서 γ=0 대비 69.921 낮았지만 Predictor와 우열은 명확하지 않았다. 차이는 이 동점 규칙과 비용 매핑을 포함한 비교 결과다. 할인율 0.99가 항상 유리하다는 증거나 학습 수렴 증명은 없다.</p>
+<details open><summary>예측 정책보다 높은 비용을 보인 할인율 후보</summary>
+<p>사전 지정한 후보의 보조 분석이다. 평가 결과를 바탕으로 설정을 고치거나 재학습하지 않았다. 아래 행들은 관측 차이와 신뢰구간이 양수였던 비교이며 다중 비교는 보정하지 않았다.</p>
+<div class="tablebox" tabindex="0" role="region" aria-label="표 5. 예측 정책 대비 비용이 높았던 후보"><table class="numeric"><caption>표 5. 예측 정책 대비 비용이 높았던 후보</caption><thead><tr><th scope="col">조건</th><th scope="col">γ</th><th scope="col">고정 γ Q−Predictor [CI]</th></tr></thead><tbody><tr><th scope="row">ordered_equal</th><td>0</td><td>17.225 [16.963, 17.486]</td></tr>
+<tr><th scope="row">shuffled_equal</th><td>0</td><td>5.503 [5.192, 5.815]</td></tr>
+<tr><th scope="row">shuffled_equal</th><td>0.99</td><td>2.752 [2.064, 3.440]</td></tr>
+<tr><th scope="row">shuffled_weighted</th><td>0.99</td><td>7.862 [4.024, 11.699]</td></tr>
+<tr><th scope="row">ordered_reversed</th><td>0</td><td>70.052 [69.296, 70.807]</td></tr>
+<tr><th scope="row">ordered_reversed</th><td>0.9</td><td>0.139 [0.004, 0.273]</td></tr>
+<tr><th scope="row">shuffled_reversed</th><td>0</td><td>42.216 [41.431, 43.001]</td></tr>
+<tr><th scope="row">shuffled_reversed</th><td>0.99</td><td>7.265 [2.767, 11.764]</td></tr></tbody></table></div>
+</details>
+</section>
+<section id="cases">
+<h2>사전 고정 사례</h2>
+<p>시드 10, 평가 에피소드 0에서 LRU와 Q의 첫 교체 차이를 기록했다. 단계는 0부터 세며, 주변 요청은 앞 3개·현재·뒤 3개 범위다. 비용 창은 현재에서 뒤 3요청까지 최대 네 요청이며, 캐시는 LRU→MRU 순이다. 같은 시작 캐시에서 현재 미스 비용은 동일하다. 짧은 사례는 선택의 결과를 설명하는 예시다.</p>
+<div class="tablebox" tabindex="0" role="region" aria-label="표 6. 사전 지정 에피소드의 전체 비교 사례"><table class="numeric wide"><caption>표 6. 사전 지정 에피소드의 전체 비교 사례</caption><thead><tr><th scope="col">조건</th><th scope="col">단계</th><th scope="col">주변 요청</th><th scope="col">정책</th><th scope="col">전 캐시</th><th scope="col">퇴출</th><th scope="col">후 캐시</th><th scope="col">현재 비용</th><th scope="col">현재~뒤 3 비용</th><th scope="col">같은 시작</th></tr></thead><tbody><tr><th scope="row">ordered_equal</th><td>2</td><td>BCABAB</td><td>LRU</td><td>BC</td><td>B</td><td>CA</td><td>100</td><td>200</td><td>예</td></tr>
+<tr><th scope="row">ordered_equal</th><td>2</td><td>BCABAB</td><td>Q</td><td>BC</td><td>C</td><td>BA</td><td>100</td><td>100</td><td>예</td></tr>
+<tr class="key-row"><th scope="row">ordered_weighted</th><td>3</td><td>BCABABC</td><td>LRU</td><td>CA</td><td>C</td><td>AB</td><td>150</td><td>450</td><td>예</td></tr>
+<tr class="key-row"><th scope="row">ordered_weighted</th><td>3</td><td>BCABABC</td><td>Q</td><td>CA</td><td>A</td><td>CB</td><td>150</td><td>350</td><td>예</td></tr>
+<tr><th scope="row">shuffled_equal</th><td>8</td><td>BBACAAC</td><td>LRU</td><td>BA</td><td>B</td><td>AC</td><td>100</td><td>100</td><td>예</td></tr>
+<tr><th scope="row">shuffled_equal</th><td>8</td><td>BBACAAC</td><td>Q</td><td>BA</td><td>A</td><td>BC</td><td>100</td><td>300</td><td>예</td></tr>
+<tr><th scope="row">shuffled_weighted</th><td>8</td><td>BBACAAC</td><td>LRU</td><td>BA</td><td>B</td><td>AC</td><td>300</td><td>300</td><td>예</td></tr>
+<tr><th scope="row">shuffled_weighted</th><td>8</td><td>BBACAAC</td><td>Q</td><td>BA</td><td>A</td><td>BC</td><td>300</td><td>350</td><td>예</td></tr>
+<tr><th scope="row">ordered_reversed</th><td>2</td><td>BCABAB</td><td>LRU</td><td>BC</td><td>B</td><td>CA</td><td>300</td><td>450</td><td>예</td></tr>
+<tr><th scope="row">ordered_reversed</th><td>2</td><td>BCABAB</td><td>Q</td><td>BC</td><td>C</td><td>BA</td><td>300</td><td>300</td><td>예</td></tr>
+<tr><th scope="row">shuffled_reversed</th><td>14</td><td>CABCAAC</td><td>LRU</td><td>AB</td><td>A</td><td>BC</td><td>50</td><td>350</td><td>예</td></tr>
+<tr><th scope="row">shuffled_reversed</th><td>14</td><td>CABCAAC</td><td>Q</td><td>AB</td><td>B</td><td>AC</td><td>50</td><td>50</td><td>예</td></tr></tbody></table></div>
+<p class="callout"><strong>대표 사례</strong> · 순서 유지·차등 비용의 3번째 인덱스에서 B가 들어온다. 캐시는 CA다. LRU는 C를, Q는 A를 내보낸다. 현재 비용은 둘 다 150이고, 뒤 3요청을 포함한 관측 비용은 450 대 350이다. 섞기·동일 비용 사례에서는 같은 길이의 창에서 LRU가 더 낮았다.</p>
+</section>
+<section id="validation">
+<h2>정확성 검증과 실제 실행 기록</h2>
+<p>2026년 12월 1일 노트북 CPU에서 Python 3.14.7로 구현, 자동 테스트, 파일럿, 10개 시드 본실험과 비용 민감도 실험을 실행했다.</p>
+<div class="tablebox" tabindex="0" role="region" aria-label="표 7. A=50, B=150, C=300일 때의 LRU 검산"><table class="numeric"><caption>표 7. A=50, B=150, C=300일 때의 LRU 검산</caption><thead><tr><th scope="col">단계</th><th scope="col">요청</th><th scope="col">처리 전</th><th scope="col">LRU 퇴출</th><th scope="col">처리 후</th><th scope="col">비용</th></tr></thead><tbody><tr><th scope="row">1</th><td>A</td><td>빈 캐시</td><td>없음</td><td>A</td><td>50</td></tr>
+<tr><th scope="row">2</th><td>B</td><td>A</td><td>없음</td><td>AB</td><td>150</td></tr>
+<tr><th scope="row">3</th><td>A</td><td>AB</td><td>없음</td><td>BA</td><td>0</td></tr>
+<tr><th scope="row">4</th><td>C</td><td>BA</td><td>B</td><td>AC</td><td>300</td></tr>
+<tr><th scope="row">5</th><td>B</td><td>AC</td><td>A</td><td>CB</td><td>150</td></tr></tbody></table></div>
+<p>LRU는 <strong>총 650, 미스 4회</strong>다. Oracle은 4단계에서 A를 내보내 마지막 B를 적중시켜 <strong>총 500</strong>을 달성한다. 길이 1~7의 모든 A/B/C 요청열 <strong>3,279개</strong>를 세 비용 설정에서 독립 완전탐색과 대조했다.</p>
+<ul><li><strong>자동 테스트 12개 통과.</strong> DP=완전탐색, 온라인 비용≥최적, 캐시 불변식과 무효 행동, 미래 접미부를 바꿔도 공통 접두부 결정이 동일함, Q표 평가 불변성, 시드 재현성, γ=0 및 종료 처리, 예측기 문맥·대체 규칙과 빈도 정책 경계 처리를 확인했다. </li>
+<li><strong>본실험 PASS.</strong> 지표 14,400행, 요청열 짝 2,020개. 저장된 선택 Q표 재평가 2,400에피소드가 일치했다.</li>
+<li><strong>민감도 PASS.</strong> 지표 7,200행, 요청열 짝 2,020개. 저장된 선택 Q표 재평가 1,200에피소드가 일치했다. 두 실험에서 합계 3,600에피소드를 다시 평가했다.</li>
+<li>저장 요청열 시드 재생성, 구간별 분할 중복, 짝의 모델 수, 모델별 미스 비용 합, 최적 비용의 재계산 및 검증 후보 선택을 확인했다.</li></ul>
+<div class="tablebox" tabindex="0" role="region" aria-label="표 8. 노트북에서 기록한 실행 시간"><table class="numeric"><caption>표 8. 노트북에서 기록한 실행 시간</caption><thead><tr><th scope="col">실험</th><th scope="col">경과 시간 (초)</th><th scope="col">프로세스 CPU 시간 (초)</th></tr></thead><tbody><tr><th scope="row">파일럿</th><td>94.398</td><td>별도 미측정</td></tr>
+<tr><th scope="row">본실험</th><td>578.848</td><td>568.344</td></tr>
+<tr><th scope="row">비용 민감도</th><td>324.458</td><td>316.891</td></tr>
+<tr><th scope="row">실험 엔진 경과 시간 합</th><td>997.704 (16.63분)</td><td>—</td></tr></tbody></table></div>
+<p class="small">시간 합계는 실험 엔진 경과 시간이다. 설치, 테스트, 그림 생성, 사후 검증, 문서화 시간은 포함하지 않는다. 메타데이터의 실험 시간은 결과 수집까지의 시간이다.</p>
+</section>

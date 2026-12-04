@@ -1,107 +1,164 @@
-# 합성 AI 모델 캐시에서 요청 기록을 쓰는 Q-learning 검증
+# 합성 AI 모델 캐시에서의 Q-learning 캐시 교체
 
-서강대학교 강화학습개론 학·석사 1인 파이널 프로젝트. 작성자 **[이름] / [학번]**, 저장소 **[저장소 URL]**.
+서강대학교 강화학습개론 파이널 프로젝트
 
-모델 A(음성 인식), B(언어 모델), C(음성 합성)는 **역할을 설명하기 위한 가상 모델**이다. 실제 모델, 사용자 로그, Pi, GPU, 외부 추론 API를 사용하지 않는다. 비용 (100,100,100), (50,150,300), 민감도 (300,150,50)은 모두 합성 값이다. **요청당 평균 재로딩 비용**을 비교하며 실제 ms나 기기의 종단간 응답 시간으로 해석할 수 없다.
+작은 메모리(슬롯 2개)를 가상 AI 모델 3개가 나눠 쓸 때, 캐시가 가득 찬 상태에서 **어떤 모델을 내보낼지**를 표 기반 Q-learning으로 학습하고 LRU, 빈도×비용, 다음 요청 예측, 비용 전용 규칙, Oracle(최적 하한)과 비교한다. 주 지표는 **요청당 합성 재로딩 비용**이다.
 
-## 빠른 시작
+- 전체 결과 보고서: [`reports/report.html`](reports/report.html) (그림 포함 단일 HTML, 브라우저로 열기)
+- 표 기반 Q-learning이라 별도의 학습 모델 파일은 없다. 학습된 Q표는 `results/main/q_tables/`, `results/sensitivity/q_tables/`에 JSON으로 저장되어 있다.
 
-Python 3.12 이상. 실험·테스트는 표준 라이브러리만 사용하고 그림에 matplotlib이 필요하다. 아래 명령은 저장소 루트에서 실행한다. Windows에서 `python`이 Microsoft Store 별칭으로 연결되면 설치된 실제 실행 파일 경로를 사용한다.
+## 문제 설정
+
+| 항목 | 내용 |
+|---|---|
+| 모델 | A(음성 인식), B(언어 모델), C(음성 합성) 역할의 가상 모델 3개, 크기 동일 |
+| 캐시 | 슬롯 2개, 에피소드마다 빈 캐시에서 시작 |
+| 요청열 | ABC·AB·BC 묶음을 같은 확률로 이어 붙인 500요청. 같은 요청열의 순서를 섞은 짝(모델별 요청 수 동일)도 함께 평가 |
+| 비용 | 동일 100/100/100, 차등 50/150/300, 뒤집기 300/150/50 (합성 단위) |
+| 상태 | 현재 요청, 캐시의 최근성 순서(LRU→MRU), 직전 두 요청 |
+| 행동 | 가득 찬 미스에서 내보낼 상주 모델. 적중·빈 슬롯은 자동 처리 |
+| 보상 | −(재로딩 비용)/100 |
+
+가득 찬 미스에서는 어느 모델을 내보내도 **지금** 지불하는 비용이 같다. 선택의 차이는 다음 요청부터 나타나므로 미래 비용을 고려하는 강화학습 문제가 된다.
+
+```
+캐시 [C, A] 에 B 요청 (A=50, B=150, C=300)
+  C를 내보냄 → 현재 비용 150, 이후 3요청 포함 450
+  A를 내보냄 → 현재 비용 150, 이후 3요청 포함 350
+```
+
+## 비교 정책
+
+| 정책 | 교체 규칙 |
+|---|---|
+| LRU | 가장 오래전에 쓴 모델을 내보낸다 |
+| Frequency | 최근 W개 요청의 등장 횟수 × 비용이 가장 작은 모델 (W는 검증으로 선택) |
+| Predictor | 학습 요청열에서 추정한 다음 요청 확률 × 비용이 가장 작은 모델 |
+| CostOnly | 재로딩 비용이 가장 낮은 모델 (동점은 LRU) |
+| Q | 표 기반 Q-learning, γ ∈ {0, 0.9, 0.99} 중 검증으로 선택 |
+| Q_no_history | Q에서 직전 두 요청을 상태에서 뺀 버전 |
+| Plan3_d1~d3 | Q와 같은 요청 정보로 다음 1~3요청의 기대 비용을 계산하는 계획 정책 |
+| Oracle | 미래 요청을 모두 아는 동적 계획법. 최적 비용 하한 |
+
+Q-learning은 직접 구현했다. 학습률 α = max(0.05, n<sup>−0.6</sup>), 탐험률 ε = max(0.05, 0.4·(1 − (e−1)/N)), 미방문 Q값 0, 동점은 A→B→C 순.
+
+## 실험 설계
+
+- 시드 10~19, 시드마다 학습 160 / 검증 12 / 평가 30 에피소드 (파일럿은 시드 0~2)
+- 학습·검증·평가 요청열은 서로 겹치지 않으며, 같은 시드·조건의 모든 정책이 같은 평가 요청열을 쓴다
+- 시드마다 30에피소드 평균을 낸 뒤, 10개 시드의 평균 또는 짝지은 차이에 95% t 신뢰구간을 적용
+- 비용 전용 정책, γ=0 행동 분석, 계획 깊이 비교는 주 실험 결과를 확인한 뒤 추가한 실험이다. 같은 평가 요청열을 그대로 쓰고 Q는 다시 학습하지 않았다
+
+## 주요 결과
+
+순서 유지 요청열의 요청당 평균 비용 (시드 10개 평균)
+
+| 정책 | 동일 비용 | A50/B150/C300 | A300/B150/C50 |
+|---|---:|---:|---:|
+| LRU | 57.523 | 95.794 | 95.930 |
+| Frequency | 40.309 | 58.337 | 60.439 |
+| Predictor | 39.741 | 67.271 | 57.765 |
+| CostOnly | 57.523 | 57.370 | 57.976 |
+| **Q (검증 선택)** | **39.199** | **57.369** | **57.896** |
+| Q (γ=0) | 56.966 | 57.370 | 127.817 |
+| Oracle | 32.577 | 46.642 | 46.877 |
+
+![순서 유지 조건의 정책별 비용](results/followup/figures/fig1_main_ordered_costs.png)
+
+1. **차등 비용(A50/B150/C300)**: Q는 LRU보다 40.1%, Predictor보다 14.7% 낮았다. 하지만 가장 싼 모델을 내보내는 CostOnly와의 차이는 −0.001 [−0.012, 0.010]으로 뚜렷하지 않았다. 이 조건의 Q 이점은 비싼 C를 캐시에 남기는 비용 규칙으로 거의 재현된다.
+2. **γ=0의 동작**: 가득 찬 미스에서 두 행동의 Q값이 학습 후 정확히 −비용/100으로 같아져, 동점 규칙대로 ID가 앞선 모델을 내보낸다(평가의 가득 찬 미스 100% 일치). A가 가장 싼 매핑에서는 이것이 CostOnly와 같고, 비용을 뒤집으면 가장 비싼 A를 내보내 비용이 127.817로 커진다.
+3. **비용 뒤집기(A300/B150/C50)**: Q − CostOnly −0.080 [−0.243, 0.082], Q − Predictor 0.131 [−0.007, 0.269]로 차이가 뚜렷하지 않았다.
+4. **동일 비용**: CostOnly는 LRU와 같아지고, Q가 18.324 [17.962, 18.686] 낮았다. 비용 규칙으로 설명되지 않는 Q의 이익은 이 조건(섞은 요청열에서도 3.042)에서 나타났다. 같은 정보로 2단계를 내다보는 계획 정책은 Q보다 0.691 더 낮았다.
+5. **명시적 요청 기록**: 직전 두 요청을 상태에 추가한 효과는 여섯 조건 모두 뚜렷하지 않았다.
+
+모든 비용은 합성 값이며 실제 기기의 지연 시간으로 해석할 수 없다. 세부 표·그림·신뢰구간은 보고서를 참고한다.
+
+## 실행 방법
+
+Python 3.12 이상. 실험과 테스트는 표준 라이브러리만 사용하며, 그림에만 matplotlib이 필요하다. 모든 명령은 저장소 루트에서 실행한다.
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
-python cache_rl.py run --config configs/pilot.json --out results/pilot_new
-python plot_results.py --out results/pilot_new
 ```
 
-테스트는 지정된 5단계 검산 표를 콘솔에 출력한다. LRU 650, 미스 4; 최적해 500이어야 한다. 모든 길이 1~7 요청열 3,279개를 세 비용 매핑에서 검사하며, 최적 DP와 독립 완전탐색이 일치해야 한다. 불가능 행동/캐시 불변식, 미래 접미부 교체에 대한 인과성, 평가 Q표 불변, 학습 재현성, γ=0 및 종료 처리, 예측기 문맥/대체 규칙도 검사한다.
+### 실험 재현
 
-실제 검산 결과(캐시는 LRU→MRU, 비용 A=50/B=150/C=300):
-
-|단계|요청|처리 전|LRU 퇴출|처리 후|비용|
-|---:|---|---|---|---|---:|
-|1|A|빈 캐시|없음|A|50|
-|2|B|A|없음|AB|150|
-|3|A|AB|없음|BA|0|
-|4|C|BA|B|AC|300|
-|5|B|AC|A|CB|150|
-
-합계 650, 미스 4회다. 최적해는 4단계에서 A를 내리고 BC를 유지하여 마지막 B가 적중하므로 총 500이다.
-
-## 본실험과 재현
+`run`은 이미 결과가 있는 폴더를 덮어쓰지 않으므로 새 폴더를 지정한다.
 
 ```powershell
+python cache_rl.py run --config configs/pilot.json --out results/pilot_new
 python cache_rl.py run --config configs/main.json --out results/main_new
-python validate_results.py --out results/main_new
 python cache_rl.py run --config configs/sensitivity.json --out results/sensitivity_new
+python validate_results.py --out results/main_new
 python validate_results.py --out results/sensitivity_new
-python cache_rl.py summarize --out results/main_new
 python plot_results.py --out results/main_new
-python cache_rl.py summarize --out results/sensitivity_new
 python plot_results.py --out results/sensitivity_new
 ```
 
-`run`은 기존 metrics.csv를 덮어쓰지 않는다. 새 출력 폴더를 지정한다. 저장된 결과에서 표·그림만 재생성하려면 아래 명령을 사용한다. 재학습이 필요 없고 `metrics.csv`, `learning_curves.csv`, 예시 로그 CSV를 입력으로 사용한다.
+추가 실험(CostOnly, γ=0 행동 분석, 계획 깊이)은 저장된 `results/main`, `results/sensitivity`의 요청열과 Q표를 사용한다.
+
+```powershell
+python followup.py run --out results/followup_new
+python followup.py validate --out results/followup_new
+python plot_followup.py --out results/followup_new
+```
+
+`run_pipeline.ps1`은 위 과정을 한 번에 실행한다.
+
+### 저장된 결과에서 표·그림·보고서 다시 만들기
 
 ```powershell
 python cache_rl.py summarize --out results/main
 python plot_results.py --out results/main
-python cache_rl.py summarize --out results/sensitivity
-python plot_results.py --out results/sensitivity
-python build_discussion.py
+python plot_followup.py --out results/followup
+python derive_diagnostics.py
+python build_report.py
 ```
 
-`build_discussion.py`는 두 실험 CSV에서 한국어 해석 자료와 9장 발표 초안을 다시 작성한다. 실행 환경의 정확한 패키지 버전은 `environment.txt`, 실제 실행 명령은 `EXECUTION.md`에 기록한다. 설치 경로가 달라도 표준 라이브러리 알고리즘과 시드는 동일하다. 부동소수점/플랫폼 버전 차이까지 비트 단위 동일성을 보장하지는 않는다.
+### 실행 시간 (노트북 CPU)
 
-## 환경과 관측
+| 실험 | 경과 시간 |
+|---|---:|
+| 파일럿 | 94.4초 |
+| 본실험 | 578.8초 |
+| 비용 민감도 | 324.5초 |
+| 추가 실험 | 116.7초 |
 
-RAM 슬롯은 2개, 모델 크기는 동일하며 매 에피소드는 빈 캐시에서 시작한다. 적중 0, 미스는 요청 모델 비용을 지불한다. 빈 슬롯에는 자동 적재, 가득 찬 미스에는 상주 모델 하나를 반드시 교체한다. 선인출·적재 생략·동시 실행이 없다. 캐시 순서는 LRU→MRU이며 적중도 최근성을 갱신한다.
+## 검증
 
-ABC, AB, BC를 동일 확률 독립 추출해 이어 붙이고 요청 500개에서 자른다. 각 요청열의 무작위 순열 짝은 A/B/C 개수가 정확히 같으며, 우연한 국소 패턴은 제거하지 않는다. 학습·검증·평가 시드가 다르고 원본과 섞기 짝은 같은 분할에 둔다. 시드와 실제 요청열 모두 보존한다. 정책에는 현재 요청과 이전 요청, 현재 캐시만 제공하며 작업 경계·템플릿 ID·미래·평가 통계는 제공하지 않는다.
+- 자동 테스트 17개 통과 (`tests/verification.txt`)
+  - 5단계 수기 검산: LRU 총비용 650(미스 4회), Oracle 500
+  - 길이 1~7의 모든 요청열 3,279개에서 동적 계획법 = 완전탐색, 모든 정책 비용 ≥ 최적 비용
+  - 캐시 불변식, 잘못된 행동 거부, 미래 요청에 대한 인과성, 평가 중 Q표 불변, 시드 재현성
+  - 동일 비용에서 CostOnly = LRU, γ=0의 Q값과 동점 처리
+- `validate_results.py`: 저장된 요청열 재생성, 분할 중복 없음, 모델별 미스 비용 합 = 총비용, Oracle 재계산, 저장된 Q표로 평가 결과 재현(본실험 2,400 · 민감도 1,200 에피소드)
+- `followup.py validate`: 추가 정책의 비용이 Oracle보다 낮은 행 0개, 미스 비용 합 불일치 0개, 동일 비용에서 CostOnly와 LRU가 300,000요청 모두 일치
 
-## 정책과 동점 처리
+## 프로젝트 구조
 
-|정책|교체 규칙|검증 선택|
-|---|---|---|
-|LRU|가장 오래 전에 사용한 모델|없음|
-|Frequency|현재 요청까지 최근 W개에서 횟수×모델 비용이 최소인 상주 모델|W∈{5,10,20}|
-|Predictor|학습 데이터의 최근 2요청 문맥으로 다음 요청 확률×비용 최소 모델 퇴출|없음|
-|Q|현재 요청, 교체 전 최근성 순 캐시, 현재 요청 직전 2요청 상태|γ∈{0,0.9,0.99}|
-|Q_no_history|Q 상태에서 명시적 2요청 기록만 제거|같은 γ 후보군|
-|Oracle|고정 요청열의 정확한 후방 DP|배포 가능한 온라인 정책 아님|
+```
+cache_rl.py            환경, 정책(LRU·Frequency·Predictor·Q), Oracle, 실험 실행·요약
+followup.py            추가 실험: CostOnly, 계획 정책, γ=0 행동 분석, 검증
+validate_results.py    저장된 결과 검증
+plot_results.py        주 실험 그림
+plot_followup.py       추가 실험 그림
+derive_diagnostics.py  요청열 엔트로피, γ별 비교, 사례 비용 등 보조 CSV
+build_report.py        reports/report.html 생성
+configs/               파일럿·본실험·민감도 설정
+tests/                 단위 테스트와 실행 기록
+results/
+  pilot/ main/ sensitivity/   metrics.csv(에피소드별), summary.csv, paired_comparisons.csv,
+                              q_tables/, figures/, workloads.csv, validation.json 등
+  followup/                   추가 실험 지표, 행동 분석 CSV, γ=0 Q표, 그림
+reports/report.html    결과 보고서
+PROTOCOL.md            평가 전에 고정한 실험 사양
+```
 
-Predictor는 교체 시 현재 요청까지 문맥을 갱신하며 미관측 문맥은 1요청→전체 빈도로 대체한다. 확률 분모는 두 행동에 공통이므로 원시 횟수×비용으로 비교한다. 작업 경계는 사용하지 않고 에피소드 경계에서는 문맥을 재설정한다.
+## 한계
 
-Q의 행동은 자동 행동 −1 또는 퇴출 모델 ID이다. 모든 요청을 한 스텝으로 처리하며 보상은 −지연/100, 종료 미래 가치는 0이다. 학습률과 ε 일정은 [PROTOCOL.md](PROTOCOL.md)에 고정했다. 평가에서는 탐험·업데이트가 없다. 미방문 Q는 0, Q와 휴리스틱의 동점은 A→B→C로 처리한다. γ=0에서 현재 미스 비용은 퇴출 행동과 무관하므로 임의 동점 규칙에 유리한 비용 배치가 생길 수 있다. 이를 똑똑한 선택으로 해석하지 않는다. 최적 DP는 비용 차이를 반영하며 다음 사용이 가장 먼 모델을 내리는 규칙으로 대체하지 않는다.
-
-명시적 기록을 제거해도 캐시 최근성 순서가 과거 정보를 가진다. 따라서 비교 대상은 **명시적 요청 기록의 추가 효과**이다. 검증으로 γ를 독립 선택한 비교와 γ를 고정한 비교를 모두 공개한다.
-
-## 통계와 산출물
-
-파일럿은 시드 0~2, 본실험·민감도는 시드 10~19이다. 각 반복은 학습 160, 검증 12, 평가 30에피소드이며 모든 정책에 같은 평가 요청열을 적용한다. 먼저 각 시드에서 30에피소드 평균을 만들고, 그 10개 평균/정책 간 차이에 95% t 구간을 적용한다. 개별 요청을 독립 표본으로 세지 않는다. CI가 0을 포함하는 비교는 우열이 명확하지 않다고 기록한다. 여러 구간을 제시하지만 다중 비교 보정은 하지 않았으므로 확증적 검정으로 과장하지 않는다.
-
-|파일|내용|
-|---|---|
-|`results/*/metrics.csv`|시드·에피소드·정책별 비용, 적중률, A/B/C 미스 비용, 최적 대비 차이|
-|`seed_means.csv`, `summary.csv`|시드 내 평균과 시드 간 95% CI, 절대 비용과 최적 대비 차이|
-|`paired_comparisons.csv`|시드별 정책 차이의 95% t CI, γ 고정 기록 비교 포함|
-|`history_interaction.csv`|기록 추가 효과의 순서 유지−섞기 차이와 CI|
-|`selection.csv`, `learning_curves.csv`|검증 후보 전체 점수, 선택 여부, 검증 학습 곡선|
-|`workloads.csv`|학습·검증·평가의 순서 유지/섞기 요청열 짝|
-|`q_tables/`|선택된 Q 및 기록 제거 Q표, 방문 횟수, γ|
-|`examples/`, `cases.csv`|사전 고정 사례의 전체 상세 로그와 첫 교체 차이|
-|`metadata.json`, `timing.csv`|설정, Python/CPU 정보, 경과·프로세스 CPU 시간, 소스 해시|
-|`validation.json`|저장 요청열·비용·선택 검증 및 저장 Q표로 전체 평가 재실행 검사|
-|`figures/`|그림 1~3 및 학습 곡선 PNG/SVG|
-|`report.md`|CSV로 재생성되는 수치표와 사례표|
-
-Oracle은 미래를 아는 비용 하한이므로 배포 정책처럼 적중률·모델별 미스 분해를 비교하지 않는다. 본 결과의 해석은 [ANALYSIS.md](ANALYSIS.md), 발표 초안은 [slides_draft.md](slides_draft.md), 재현 실행 기록은 [EXECUTION.md](EXECUTION.md)를 참조한다.
-
-## 주장 범위
-
-3모델·2슬롯·고정 비용·특정 합성 템플릿에서의 통제된 실험이다. 실제 메모리 관리, Q표 메모리/CPU 오버헤드, I/O 변동, 모델 크기 차이, 추론 시간, 사용자 지연은 측정하지 않았다. 학습량은 CPU 예산으로 정했으며 수렴 증명이 아니다. Q가 강한 예측/빈도 휴리스틱에 지는 경우도 그대로 보고한다. 결과로 실기기 성능 향상을 주장하거나 모든 합성 워크로드로 일반화하지 않는다.
-#   c a c h e _ R L _ q l e a r n i n g  
- 
+- 3모델·2슬롯, 동일 모델 크기, 고정 합성 비용, 한 종류의 요청 생성기에서의 결과다.
+- 실제 메모리 관리, 모델 로딩 시간, I/O 변동, 사용자 지연, 정책 실행 오버헤드는 측정하지 않았다.
+- 학습량은 CPU 예산으로 정했으며 수렴을 보장하지 않는다. 여러 비교의 신뢰구간을 보고하지만 다중 비교 보정은 하지 않았다.

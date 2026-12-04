@@ -1,0 +1,23 @@
+{
+  "status": "PASS",
+  "new_metric_rows": 7200,
+  "rows_per_policy": {
+    "main/CostOnly": 1200,
+    "main/Plan3_d1": 1200,
+    "main/Plan3_d2": 1200,
+    "main/Plan3_d3": 1200,
+    "sensitivity/CostOnly": 600,
+    "sensitivity/Plan3_d1": 600,
+    "sensitivity/Plan3_d2": 600,
+    "sensitivity/Plan3_d3": 600
+  },
+  "online_below_oracle_rows": 0,
+  "miss_cost_sum_mismatches": 0,
+  "costonly_vs_lru_equal_episodes": 600,
+  "costonly_vs_lru_equal_requests": 300000,
+  "costonly_vs_lru_mismatched_requests": 0,
+  "gamma0_full_miss_entries": 1560,
+  "gamma0_entries_not_equal_minus_cost": 0,
+  "replay_checks": "Q_gamma0 re-train, saved selected Q, 2-request depth-1 planner == stored Predictor: asserted per episode during run",
+  "stored_sources_unchanged": true
+}

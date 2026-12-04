@@ -7,6 +7,12 @@ from pathlib import Path
 from cache_rl import read_csv, paired_workload, dataset, run, QLearning, optimum
 
 
+def source_hashes(path):
+    # Raw and LF-normalised hashes, so CRLF checkouts on Windows still validate.
+    data=Path(path).read_bytes()
+    return {hashlib.sha256(data).hexdigest(),hashlib.sha256(data.replace(b'\r\n',b'\n')).hexdigest()}
+
+
 def tuple_tree(value):
     return tuple(tuple_tree(x) for x in value) if isinstance(value,list) else value
 
@@ -70,7 +76,7 @@ def validate(directory):
     # Main and sensitivity use saved Q tables; original pilot predates serialization.
     result=dict(status='PASS',metric_rows=len(rows),workload_pairs=len(workloads),
                 selected_q_replay_episodes=config['seeds']*len(config['costs'])*2*2*config['test_episodes'],
-                source_matches=hashlib.sha256(Path('cache_rl.py').read_bytes()).hexdigest()==meta['source_sha256'])
+                source_matches=meta['source_sha256'] in source_hashes('cache_rl.py'))
     assert result['source_matches']
     (out/'validation.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
     print(json.dumps(result,indent=2))
