@@ -67,7 +67,7 @@ tr.diff td{background:#fff8e6}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:10px 0}
 .kpi{border:1px solid var(--edge);border-radius:10px;padding:8px 11px}
 .kpi b{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums}
-.kpi span{font-size:.78rem;color:var(--muted)}
+.kpi span{display:block;font-size:.78rem;color:var(--muted)}
 @media(max-width:860px){.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
 </style>
@@ -139,17 +139,18 @@ tr.diff td{background:#fff8e6}
 </section>
 </main>
 
-<script src="data.js"></script>
+<script src="data.js?v=2"></script>
 <script>
 const D = window.DEMO_DATA, AUTO = -1, N = 'ABC';
 const POL = [
   {k:'LRU', name:'LRU', color:'#8c8c86'},
   {k:'CostOnly', name:'비용 전용', color:'#eb6834'},
+  {k:'TrainFreq', name:'학습 빈도×비용', color:'#a0522d'},
   {k:'Predictor', name:'다음 요청 예측', color:'#1baf7a'},
   {k:'Q', name:'선택 Q', color:'#2a78d6'},
   {k:'Q_gamma0', name:'Q γ=0', color:'#6250d6'},
   {k:'Oracle', name:'Oracle(하한)', color:'#3d3d3a'}];
-const SUMPOL = [['LRU','LRU'],['Frequency','빈도×비용'],['Predictor','다음 요청 예측'],['CostOnly','비용 전용'],['Q','선택 Q'],['Oracle','Oracle']];
+const SUMPOL = [['LRU','LRU'],['Frequency','빈도×비용'],['TrainFreq','학습 빈도×비용'],['Predictor','다음 요청 예측'],['CostOnly','비용 전용'],['Q','선택 Q'],['Oracle','Oracle']];
 const enc = s => [...s].map(c => N.indexOf(c));
 
 // ---------- environment (same rules as cache_rl.py) ----------
@@ -162,6 +163,11 @@ function transition(cache, r, a, costs){
 }
 const LRU = {choose:(c,r)=> legal(c,r)[0]===AUTO ? AUTO : c[0]};
 const CostOnly = {choose:(c,r,h,costs)=> legal(c,r)[0]===AUTO ? AUTO : c.slice().sort((x,y)=>costs[x]-costs[y] || c.indexOf(x)-c.indexOf(y))[0]};
+function makeTrainFreq(seqs){
+  const n = [0,0,0]; for (const s of seqs) for (const x of s) n[x]++;
+  return {choose(c,r,h,costs){ const acts = legal(c,r); if (acts[0]===AUTO) return AUTO;
+    let best = acts[0]; for (const a of acts) if (n[a]*costs[a] < n[best]*costs[best]) best = a; return best; }};
+}
 function makePredictor(seqs){
   const counts = new Map();
   for (const s of seqs) for (let i=0;i<s.length;i++) for (let k=0;k<=Math.min(i,2);k++){
@@ -211,19 +217,19 @@ const $ = id => document.getElementById(id);
 function build(){
   costs = D.costs[costName]; seq = enc(D.workloads[order].test0);
   const train = D.workloads[order].train.map(enc), oracle = oraclePlan(seq, costs);
-  const pols = {LRU, CostOnly, Predictor:makePredictor(train), Q:tableQ(D.q[cond()]), Q_gamma0:tableQ(D.q0[cond()]), Oracle:oracle};
+  const pols = {LRU, CostOnly, TrainFreq:makeTrainFreq(train), Predictor:makePredictor(train), Q:tableQ(D.q[cond()]), Q_gamma0:tableQ(D.q0[cond()]), Oracle:oracle};
   runs = {}; for (const p of POL) runs[p.k] = {steps: rollout(pols[p.k], seq, costs), pol: pols[p.k]};
   const exp = D.expected[cond()], bad = POL.filter(p => runs[p.k].steps.at(-1).cum !== exp[p.k]);
   $('verify').innerHTML = bad.length ? `<span class="badge bad">저장 결과와 불일치: ${bad.map(p=>p.name).join(', ')}</span>`
-    : '<span class="badge ok">✓ 여섯 정책의 총비용이 저장된 실험 결과(metrics.csv)와 일치</span>';
+    : '<span class="badge ok">✓ 일곱 정책의 총비용이 저장된 실험 결과(metrics.csv)와 일치</span>';
   renderSummary(); drawChart(); setStep(0);
 }
 
 function renderSummary(){
-  const s = D.summary[cond()], q = s.Q[0];
-  const pick = [['Q','선택 Q'],['CostOnly','비용 전용'],['Predictor','다음 요청 예측'],['LRU','LRU']];
-  $('kpis').innerHTML = pick.map(([k,l]) => `<div class="kpi"><span>${l}</span><b>${s[k][0].toFixed(3)}</b><span>95% CI [${s[k][1].toFixed(3)}, ${s[k][2].toFixed(3)}]${k==='Q'?'':' · Q와 차이 '+(q-s[k][0]>=0?'+':'−')+Math.abs(q-s[k][0]).toFixed(3)}</span></div>`).join('');
-  $('summary-note').textContent = `시드 10개 × 평가 30에피소드의 요청당 평균 비용입니다. Oracle 하한 ${s.Oracle[0].toFixed(3)}. 아래 재생은 그중 한 에피소드입니다.`;
+  const s = D.summary[cond()], df = D.diff[cond()], sg = v => (v < 0 ? '−' : '+') + Math.abs(v).toFixed(3);
+  const pick = [['Q','선택 Q'],['TrainFreq','학습 빈도×비용'],['CostOnly','비용 전용'],['LRU','LRU']];
+  $('kpis').innerHTML = pick.map(([k,l]) => `<div class="kpi"><span>${l}</span><b>${s[k][0].toFixed(3)}</b><span>95% CI [${s[k][1].toFixed(3)}, ${s[k][2].toFixed(3)}]</span>${k==='Q'?'':`<span>Q − ${l} ${sg(df[k][0])} [${sg(df[k][1])}, ${sg(df[k][2])}]</span>`}</div>`).join('');
+  $('summary-note').textContent = `시드 10개 × 평가 30에피소드의 요청당 평균 비용과 시드별 짝지은 차이(95% CI)입니다. Oracle 하한 ${s.Oracle[0].toFixed(3)}. 아래 재생은 그중 한 에피소드입니다.`;
 }
 
 function slot(m){ return m===undefined ? '<span class="slot empty">·</span>' : `<span class="slot ${N[m]}">${N[m]}</span>`; }

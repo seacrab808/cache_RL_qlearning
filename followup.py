@@ -1,9 +1,11 @@
 """Additional experiments on the saved evaluation workloads of results/main and results/sensitivity.
 
-  python followup.py run      --out results/followup
+  python followup.py run      --out results/followup [--main results/main --sensitivity results/sensitivity]
   python followup.py validate --out results/followup
 
 CostOnly        on a full-cache miss, evict the cheapest resident model (ties -> LRU)
+TrainFreq       evict the resident with the smallest (request count over all training
+                workloads) x cost; ties -> smallest model ID, as in Frequency
 Plan3_d1..d3    same request context as Q (current + two previous requests); next-request
                 probabilities from the training workloads; depth-d expected-cost lookahead
 Q_gamma0        gamma=0 table rebuilt with the same seed and data for the behaviour analysis;
@@ -23,8 +25,8 @@ from pathlib import Path
 from cache_rl import (AUTO, MODELS, NAMES, LRU, Predictor, QLearning, dataset, legal, mean_ci,
                       optimum, read_csv, run, state, write_csv)
 
-SOURCES = {'main': Path('results/main'), 'sensitivity': Path('results/sensitivity')}
-POLICY_ORDER = ['LRU', 'Frequency', 'Predictor', 'CostOnly', 'Q', 'Q_gamma0',
+DEFAULT_SOURCES = {'main': 'results/main', 'sensitivity': 'results/sensitivity'}
+POLICY_ORDER = ['LRU', 'Frequency', 'TrainFreq', 'Predictor', 'CostOnly', 'Q', 'Q_gamma0',
                 'Plan3_d1', 'Plan3_d2', 'Plan3_d3', 'Oracle']
 
 
@@ -35,6 +37,18 @@ class CostOnly:
         if actions == (AUTO,):
             return AUTO
         return min(cache, key=lambda m: (costs[m], cache.index(m)))
+
+
+class TrainFreq:
+    """Evict the resident with the smallest training-wide request count x cost (ties -> smallest ID)."""
+    def __init__(self, sequences):
+        self.counts = Counter(x for sequence in sequences for x in sequence)
+
+    def choose(self, cache, request, history, costs):
+        actions = legal(cache, request)
+        if actions == (AUTO,):
+            return AUTO
+        return min(actions, key=lambda a: (self.counts[a] * costs[a], a))
 
 
 class Planner:
@@ -92,6 +106,18 @@ class Planner:
 def source_sha256(path):
     """LF-normalised hash (git autocrlf may check files out with CRLF on Windows)."""
     return hashlib.sha256(Path(path).read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+
+
+def file_hashes(path):
+    """Raw and LF-normalised hashes; a stored hash written on either platform matches one of them."""
+    data = Path(path).read_bytes()
+    return {hashlib.sha256(data).hexdigest(), hashlib.sha256(data.replace(b'\r\n', b'\n')).hexdigest()}
+
+
+def source_dirs(out):
+    """Source result folders recorded by `run` (stored as POSIX paths)."""
+    meta = json.loads((Path(out) / 'metadata.json').read_text(encoding='utf-8'))
+    return {name: Path(info['path'].replace('\\', '/')) for name, info in meta['sources'].items()}
 
 
 def load_q(path):
@@ -156,20 +182,20 @@ def visit_class(visited):
     return {'1|1': 'both_visited', '0|0': 'none_visited'}.get(visited, 'one_visited')
 
 
-def experiment(out):
+def experiment(out, source_paths=None):
     out = Path(out)
+    source_paths = {name: Path(p) for name, p in (source_paths or DEFAULT_SOURCES).items()}
     if (out / 'metrics.csv').exists():
         raise SystemExit('Refusing to overwrite existing follow-up; choose a new --out directory')
     out.mkdir(parents=True, exist_ok=True)
     start, cpu_start = time.perf_counter(), time.process_time()
-    rows, lru_checks, timings = [], [], []
+    rows, lru_checks, freq_checks, timings = [], [], [], []
     decisions = Counter()
     sources = {}
-    for name, src in SOURCES.items():
+    for name, src in source_paths.items():
         meta = json.loads((src / 'metadata.json').read_text(encoding='utf-8'))
         config = meta['config']
-        sources[name] = dict(path=str(src), metrics_sha256=hashlib.sha256((src / 'metrics.csv').read_bytes()).hexdigest(),
-                             config=config)
+        sources[name] = dict(path=src.as_posix(), metrics_sha256=source_sha256(src / 'metrics.csv'), config=config)
         stored = {(int(r['seed']), r['condition'], int(r['episode']), r['policy']): r for r in read_csv(src / 'metrics.csv')}
         workloads = load_workloads(src, config)
         first = config.get('seed_start', 0)
@@ -184,14 +210,16 @@ def experiment(out):
                     q0.train(train, costs, 400_000_000 + seed, [], [])
                     save_q(q0, out / 'q_tables_gamma0' / f'{condition}_Q_gamma0_seed{seed}.json')
                     q_sel = load_q(src / 'q_tables' / f'{condition}_Q_seed{seed}.json')
-                    new = {'CostOnly': CostOnly(), 'Q_gamma0_replay': q0, 'Q_replay': q_sel,
+                    new = {'CostOnly': CostOnly(), 'TrainFreq': TrainFreq(train), 'Q_gamma0_replay': q0, 'Q_replay': q_sel,
                            'Predictor2_d1_check': Planner(train, 1, context_length=2),
                            'Plan3_d1': Planner(train, 1), 'Plan3_d2': Planner(train, 2), 'Plan3_d3': Planner(train, 3)}
                     for episode, sequence in enumerate(test):
                         optimal = optimum(sequence, costs)
+                        detailed = {}
                         assert optimal == int(stored[seed, condition, episode, 'Oracle']['total_cost'])
                         for policy_name, policy in new.items():
-                            m, logs = run(policy, sequence, costs, detailed=policy_name == 'CostOnly')
+                            m, logs = run(policy, sequence, costs, detailed=policy_name in ('CostOnly', 'TrainFreq', 'Plan3_d2'))
+                            detailed[policy_name] = logs
                             assert m['total_cost'] >= optimal
                             assert m['total_cost'] == sum(m['cost_' + x] for x in NAMES)
                             target = {'Q_gamma0_replay': 'Q_gamma0', 'Q_replay': 'Q', 'Predictor2_d1_check': 'Predictor'}.get(policy_name)
@@ -204,6 +232,9 @@ def experiment(out):
                                 lru_logs = run(LRU(), sequence, costs, True)[1]
                                 same = sum(a['action'] == b['action'] and a['cache_after'] == b['cache_after'] for a, b in zip(logs, lru_logs))
                                 lru_checks.append(dict(seed=seed, condition=condition, episode=episode, requests=len(logs), identical_requests=same))
+                        a, b = detailed['TrainFreq'], detailed['Plan3_d2']
+                        freq_checks.append(dict(seed=seed, condition=condition, episode=episode, requests=len(a),
+                                                identical_requests=sum(x['action'] == y['action'] and x['cache_after'] == y['cache_after'] for x, y in zip(a, b))))
                         for label, q in [('Q_gamma0', q0), ('Q', q_sel)]:
                             for d in decision_trace(q, sequence, costs):
                                 decisions[name, seed, condition, label, q.gamma, d['cache'], d['request'], d['chosen'],
@@ -216,6 +247,7 @@ def experiment(out):
               'smallest_id', 'cheapest', 'visit_class']
     write_csv(out / 'decisions.csv', [dict(zip(fields, k), count=n) for k, n in sorted(decisions.items())])
     write_csv(out / 'costonly_vs_lru_equal.csv', lru_checks)
+    write_csv(out / 'trainfreq_vs_plan3_d2.csv', freq_checks)
     write_csv(out / 'timing.csv', timings)
     meta = dict(created='2026-12-04', note='Additional experiments designed after the main results.',
                 sources=sources, elapsed_seconds=time.perf_counter() - start, cpu_seconds=time.process_time() - cpu_start,
@@ -232,7 +264,7 @@ def combined_seed_means(out):
     metrics = ['mean_cost', 'gap', 'optimal_cost', 'hit_rate', 'misses_A', 'misses_B', 'misses_C', 'cost_A', 'cost_B', 'cost_C']
     groups = defaultdict(list)
     keys = defaultdict(set)
-    for name, src in SOURCES.items():
+    for name, src in source_dirs(out).items():
         for r in read_csv(src / 'metrics.csv'):
             if r['policy'] in ('LRU', 'Frequency', 'Predictor', 'Q', 'Q_gamma0', 'Oracle'):
                 groups[r['condition'], r['policy'], int(r['seed'])].append(r)
@@ -273,7 +305,8 @@ def summarize(out):
                     if m in ('mean_cost', 'gap'):
                         row[m + '_ci_low'] = row[m + '_ci_high'] = ''
             summary.append(row)
-        contrasts = [('Q', 'CostOnly'), ('Q_gamma0', 'CostOnly'), ('Q', 'Q_gamma0'),
+        contrasts = [('Q', 'TrainFreq'), ('TrainFreq', 'CostOnly'), ('TrainFreq', 'LRU'), ('TrainFreq', 'Predictor'),
+                     ('Plan3_d2', 'TrainFreq'), ('Q', 'CostOnly'), ('Q_gamma0', 'CostOnly'), ('Q', 'Q_gamma0'),
                      ('Q', 'LRU'), ('Q', 'Frequency'), ('Q', 'Predictor'),
                      ('CostOnly', 'LRU'), ('CostOnly', 'Frequency'), ('CostOnly', 'Predictor'),
                      ('Plan3_d1', 'Predictor'), ('Plan3_d2', 'Plan3_d1'), ('Plan3_d3', 'Plan3_d1'), ('Plan3_d3', 'Plan3_d2'),
@@ -329,10 +362,10 @@ def validate(out):
     out = Path(out)
     rows = read_csv(out / 'metrics.csv')
     meta = json.loads((out / 'metadata.json').read_text(encoding='utf-8'))
-    for name, info in meta['sources'].items():
-        assert hashlib.sha256((Path(info['path']) / 'metrics.csv').read_bytes()).hexdigest() == info['metrics_sha256'], name
-        source_meta = json.loads((Path(info['path']) / 'metadata.json').read_text(encoding='utf-8'))
-        assert source_meta['source_sha256'] == source_sha256('cache_rl.py'), 'cache_rl.py changed'
+    for name, src in source_dirs(out).items():
+        assert meta['sources'][name]['metrics_sha256'] in file_hashes(src / 'metrics.csv'), name
+        source_meta = json.loads((src / 'metadata.json').read_text(encoding='utf-8'))
+        assert source_meta['source_sha256'] in file_hashes('cache_rl.py'), 'cache_rl.py changed'
     below_oracle = sum(float(r['total_cost']) < float(r['optimal_cost']) * 500 - 1e-9 for r in rows)
     sum_mismatch = 0
     for r in rows:
@@ -342,6 +375,10 @@ def validate(out):
             int(r['total_cost']) != sum(int(r['cost_' + x]) for x in NAMES)
     lru = read_csv(out / 'costonly_vs_lru_equal.csv')
     lru_mismatch = sum(int(r['requests']) - int(r['identical_requests']) for r in lru)
+    freq = read_csv(out / 'trainfreq_vs_plan3_d2.csv')
+    freq_identical = Counter()
+    for r in freq:
+        freq_identical[r['condition']] += int(r['requests']) == int(r['identical_requests'])
     # gamma=0 tables: every visited full-miss action keeps exactly -cost/100.
     gamma0_bad = 0
     gamma0_full_miss_entries = 0
@@ -358,6 +395,7 @@ def validate(out):
                   online_below_oracle_rows=below_oracle, miss_cost_sum_mismatches=sum_mismatch,
                   costonly_vs_lru_equal_episodes=len(lru), costonly_vs_lru_equal_requests=sum(int(r['requests']) for r in lru),
                   costonly_vs_lru_mismatched_requests=lru_mismatch,
+                  trainfreq_vs_plan3_d2_identical_episodes={c: f'{n}/{sum(r["condition"] == c for r in freq)}' for c, n in sorted(freq_identical.items())},
                   gamma0_full_miss_entries=gamma0_full_miss_entries, gamma0_entries_not_equal_minus_cost=gamma0_bad,
                   replay_checks='Q_gamma0 re-train, saved selected Q, 2-request depth-1 planner == stored Predictor: asserted per episode during run',
                   stored_sources_unchanged=True)
@@ -372,8 +410,13 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('command', choices=['run', 'summarize', 'validate'])
     parser.add_argument('--out', required=True)
+    parser.add_argument('--main', default=DEFAULT_SOURCES['main'], help='result folder of the main run (for `run`)')
+    parser.add_argument('--sensitivity', default=DEFAULT_SOURCES['sensitivity'], help='result folder of the sensitivity run (for `run`)')
     args = parser.parse_args()
-    {'run': experiment, 'summarize': summarize, 'validate': validate}[args.command](args.out)
+    if args.command == 'run':
+        experiment(args.out, {'main': args.main, 'sensitivity': args.sensitivity})
+    else:
+        {'summarize': summarize, 'validate': validate}[args.command](args.out)
 
 
 if __name__ == '__main__':

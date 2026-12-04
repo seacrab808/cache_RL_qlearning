@@ -2,7 +2,7 @@
 import itertools
 import unittest
 from cache_rl import AUTO, MODELS, LRU, Predictor, QLearning, optimum, paired_workload, run, state
-from followup import CostOnly, Planner, decision_trace
+from followup import CostOnly, Planner, TrainFreq, decision_trace
 
 
 class FollowUp(unittest.TestCase):
@@ -13,6 +13,14 @@ class FollowUp(unittest.TestCase):
         self.assertEqual(p.choose((1, 0), 2, [], (100, 100, 100)), 1)   # tie -> least recent (B)
         self.assertEqual(p.choose((0, 1), 0, [], (50, 150, 300)), AUTO)  # hit
         self.assertEqual(p.choose((0,), 1, [], (50, 150, 300)), AUTO)    # empty slot
+
+    def test_train_frequency_rule(self):
+        p = TrainFreq([[1, 1, 0, 2, 1, 0]])                               # counts A2 B3 C1
+        self.assertEqual(p.choose((0, 1), 2, [], (100, 100, 100)), 0)    # A rarer than B
+        self.assertEqual(p.choose((1, 2), 0, [], (100, 100, 100)), 2)    # C rarest
+        self.assertEqual(p.choose((0, 1), 2, [], (300, 150, 50)), 1)     # 3*150 < 2*300
+        self.assertEqual(p.choose((0, 2), 1, [], (100, 100, 200)), 0)    # tie 200 -> smallest ID
+        self.assertEqual(p.choose((0, 1), 1, [], (100, 100, 100)), AUTO)
 
     def test_cost_only_equals_lru_on_equal_costs(self):
         costs = (100, 100, 100)

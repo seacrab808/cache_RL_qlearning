@@ -1,4 +1,9 @@
 ﻿condition,contrast,metric,n,difference,ci_low,ci_high,conclusion
+ordered_equal,Q - TrainFreq,mean_cost,10,0.6913333333333334,0.3369729231370519,1.0456937435296147,first_higher
+ordered_equal,TrainFreq - CostOnly,mean_cost,10,-19.015333333333334,-19.09057249768482,-18.940094168981847,first_lower
+ordered_equal,TrainFreq - LRU,mean_cost,10,-19.015333333333334,-19.09057249768482,-18.940094168981847,first_lower
+ordered_equal,TrainFreq - Predictor,mean_cost,10,-1.233333333333333,-1.437865555013516,-1.02880111165315,first_lower
+ordered_equal,Plan3_d2 - TrainFreq,mean_cost,10,0.0,0.0,0.0,unclear
 ordered_equal,Q - CostOnly,mean_cost,10,-18.323999999999998,-18.685534373321094,-17.962465626678902,first_lower
 ordered_equal,Q - CostOnly,cost_A,10,-1944.3333333333333,-2877.9965283032857,-1010.6701383633808,first_lower
 ordered_equal,Q - CostOnly,cost_B,10,-5285.333333333333,-7310.923907800774,-3259.7427588658925,first_lower
@@ -39,6 +44,11 @@ ordered_equal,Plan3_d3 - Plan3_d2,mean_cost,10,0.0,0.0,0.0,unclear
 ordered_equal,Q - Plan3_d1,mean_cost,10,-0.5419999999999995,-1.0118098037525292,-0.07219019624746975,first_lower
 ordered_equal,Q - Plan3_d2,mean_cost,10,0.6913333333333334,0.3369729231370519,1.0456937435296147,first_higher
 ordered_equal,Q - Plan3_d3,mean_cost,10,0.6913333333333334,0.3369729231370519,1.0456937435296147,first_higher
+shuffled_equal,Q - TrainFreq,mean_cost,10,0.08533333333333352,-0.12289437992182049,0.29356104658848753,unclear
+shuffled_equal,TrainFreq - CostOnly,mean_cost,10,-3.1273333333333335,-3.307990745241585,-2.946675921425082,first_lower
+shuffled_equal,TrainFreq - LRU,mean_cost,10,-3.1273333333333335,-3.307990745241585,-2.946675921425082,first_lower
+shuffled_equal,TrainFreq - Predictor,mean_cost,10,0.001999999999999602,-0.006426814236891564,0.010426814236890767,unclear
+shuffled_equal,Plan3_d2 - TrainFreq,mean_cost,10,-0.005999999999999517,-0.01616651051961564,0.0041665105196166076,unclear
 shuffled_equal,Q - CostOnly,mean_cost,10,-3.0420000000000003,-3.316790227518849,-2.7672097724811513,first_lower
 shuffled_equal,Q - CostOnly,cost_A,10,1626.6666666666665,1585.0000124144287,1668.3333209189043,first_higher
 shuffled_equal,Q - CostOnly,cost_B,10,-4722.666666666666,-4976.067165442463,-4469.266167890869,first_lower
@@ -79,6 +89,11 @@ shuffled_equal,Plan3_d3 - Plan3_d2,mean_cost,10,3.552713678800501e-16,-0.0022481
 shuffled_equal,Q - Plan3_d1,mean_cost,10,0.09466666666666619,-0.11121771454909964,0.30055104788243203,unclear
 shuffled_equal,Q - Plan3_d2,mean_cost,10,0.09133333333333304,-0.1103627991888633,0.29302946585552936,unclear
 shuffled_equal,Q - Plan3_d3,mean_cost,10,0.09133333333333268,-0.10871474234284947,0.2913814090095148,unclear
+ordered_weighted,Q - TrainFreq,mean_cost,10,-0.0013333333333335417,-0.012472456510344863,0.00980578984367778,unclear
+ordered_weighted,TrainFreq - CostOnly,mean_cost,10,0.0,0.0,0.0,unclear
+ordered_weighted,TrainFreq - LRU,mean_cost,10,-38.42333333333333,-38.83451742347691,-38.012149243189754,first_lower
+ordered_weighted,TrainFreq - Predictor,mean_cost,10,-9.900333333333332,-10.228479378205334,-9.57218728846133,first_lower
+ordered_weighted,Plan3_d2 - TrainFreq,mean_cost,10,9.900333333333332,9.57218728846133,10.228479378205334,first_higher
 ordered_weighted,Q - CostOnly,mean_cost,10,-0.0013333333333335417,-0.012472456510344863,0.00980578984367778,unclear
 ordered_weighted,Q - CostOnly,cost_A,10,-6.666666666666697,-14.037718926772776,0.7043855934393823,unclear
 ordered_weighted,Q - CostOnly,cost_B,10,6.0,-1.1137159972006323,13.113715997200632,unclear
@@ -119,6 +134,11 @@ ordered_weighted,Plan3_d3 - Plan3_d2,mean_cost,10,-9.900333333333332,-10.2284793
 ordered_weighted,Q - Plan3_d1,mean_cost,10,-9.901666666666666,-10.233697643072647,-9.569635690260684,first_lower
 ordered_weighted,Q - Plan3_d2,mean_cost,10,-9.901666666666666,-10.233697643072647,-9.569635690260684,first_lower
 ordered_weighted,Q - Plan3_d3,mean_cost,10,-0.0013333333333335417,-0.012472456510344863,0.00980578984367778,unclear
+shuffled_weighted,Q - TrainFreq,mean_cost,10,0.0,0.0,0.0,unclear
+shuffled_weighted,TrainFreq - CostOnly,mean_cost,10,0.0,0.0,0.0,unclear
+shuffled_weighted,TrainFreq - LRU,mean_cost,10,-18.778333333333332,-19.212735941017897,-18.343930725648768,first_lower
+shuffled_weighted,TrainFreq - Predictor,mean_cost,10,0.0,0.0,0.0,unclear
+shuffled_weighted,Plan3_d2 - TrainFreq,mean_cost,10,0.0,0.0,0.0,unclear
 shuffled_weighted,Q - CostOnly,mean_cost,10,0.0,0.0,0.0,unclear
 shuffled_weighted,Q - CostOnly,cost_A,10,0.0,0.0,0.0,unclear
 shuffled_weighted,Q - CostOnly,cost_B,10,0.0,0.0,0.0,unclear
@@ -159,6 +179,11 @@ shuffled_weighted,Plan3_d3 - Plan3_d2,mean_cost,10,0.0,0.0,0.0,unclear
 shuffled_weighted,Q - Plan3_d1,mean_cost,10,0.0,0.0,0.0,unclear
 shuffled_weighted,Q - Plan3_d2,mean_cost,10,0.0,0.0,0.0,unclear
 shuffled_weighted,Q - Plan3_d3,mean_cost,10,0.0,0.0,0.0,unclear
+ordered_reversed,Q - TrainFreq,mean_cost,10,-0.08033333333333417,-0.24294952834251227,0.08228286167584392,unclear
+ordered_reversed,TrainFreq - CostOnly,mean_cost,10,0.0,0.0,0.0,unclear
+ordered_reversed,TrainFreq - LRU,mean_cost,10,-37.954,-38.376610019336745,-37.531389980663256,first_lower
+ordered_reversed,TrainFreq - Predictor,mean_cost,10,0.21099999999999924,0.02789633630790786,0.3941036636920906,first_higher
+ordered_reversed,Plan3_d2 - TrainFreq,mean_cost,10,0.0,0.0,0.0,unclear
 ordered_reversed,Q - CostOnly,mean_cost,10,-0.08033333333333417,-0.24294952834251227,0.08228286167584392,unclear
 ordered_reversed,Q - CostOnly,cost_A,10,1872.0,-951.2043634515012,4695.204363451501,unclear
 ordered_reversed,Q - CostOnly,cost_B,10,-1432.5,-3593.4720956138403,728.4720956138403,unclear
@@ -199,6 +224,11 @@ ordered_reversed,Plan3_d3 - Plan3_d2,mean_cost,10,-0.0230000000000004,-0.0484956
 ordered_reversed,Q - Plan3_d1,mean_cost,10,0.13066666666666507,-0.007245921308070835,0.268579254641401,unclear
 ordered_reversed,Q - Plan3_d2,mean_cost,10,-0.08033333333333417,-0.24294952834251227,0.08228286167584392,unclear
 ordered_reversed,Q - Plan3_d3,mean_cost,10,-0.05733333333333377,-0.22605619422338202,0.1113895275567145,unclear
+shuffled_reversed,Q - TrainFreq,mean_cost,10,-0.001666666666666572,-0.0054369286046663575,0.002103595271333213,unclear
+shuffled_reversed,TrainFreq - CostOnly,mean_cost,10,0.0,0.0,0.0,unclear
+shuffled_reversed,TrainFreq - LRU,mean_cost,10,-18.749333333333333,-19.26679595072436,-18.231870715942303,first_lower
+shuffled_reversed,TrainFreq - Predictor,mean_cost,10,0.0,0.0,0.0,unclear
+shuffled_reversed,Plan3_d2 - TrainFreq,mean_cost,10,0.0,0.0,0.0,unclear
 shuffled_reversed,Q - CostOnly,mean_cost,10,-0.001666666666666572,-0.0054369286046663575,0.002103595271333213,unclear
 shuffled_reversed,Q - CostOnly,cost_A,10,0.0,0.0,0.0,unclear
 shuffled_reversed,Q - CostOnly,cost_B,10,0.0,0.0,0.0,unclear

@@ -3,8 +3,8 @@
   "note": "Additional experiments designed after the main results.",
   "sources": {
     "main": {
-      "path": "results\\main",
-      "metrics_sha256": "85bfa56bac4db1cfd1349ff21bd7f05a58a3af9f6bbcf77f315a037ee1210119",
+      "path": "results/main",
+      "metrics_sha256": "fd5afa0c1816e1e801a4c31d815457ff4ca728455afd87312013ddf5b126cc4b",
       "config": {
         "seed_start": 10,
         "seeds": 10,
@@ -27,8 +27,8 @@
       }
     },
     "sensitivity": {
-      "path": "results\\sensitivity",
-      "metrics_sha256": "46ea1fe1f9abf766e675491771757bb957685c7c25aee1b2a60d2ed6235d87cf",
+      "path": "results/sensitivity",
+      "metrics_sha256": "de9bbb24e4f342616dffb285bbd5b818ddc05c7d379bfe7afbcbd58d8f1253a6",
       "config": {
         "seed_start": 10,
         "seeds": 10,
@@ -46,13 +46,13 @@
       }
     }
   },
-  "elapsed_seconds": 116.72917790000793,
-  "cpu_seconds": 97.53125,
+  "elapsed_seconds": 155.99031229992397,
+  "cpu_seconds": 150.4375,
   "source_sha256": {
     "cache_rl.py": "0d87d6deda657e09765dda79cfb31f16b1bd273016eae768892d84ba0c3f080b",
-    "followup.py": "77d4c67a26b3c35965a400d9835f75ce5654d13a949d79fa0e10647b097d29d4"
+    "followup.py": "6dd21a4cb51640f37bc7012aed578efe927f6f9614e32d0d3ef2571af6827617"
   },
-  "python": "3.14.4",
+  "python": "3.13.9",
   "platform": "Windows-10-10.0.19045-SP0",
   "cpu": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD"
 }

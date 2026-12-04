@@ -20,10 +20,11 @@ plt.rcParams.update({'font.family': ['Malgun Gothic', 'AppleGothic', 'NanumGothi
                      'ytick.color': '#55554f', 'font.size': 10})
 COLOR = {'LRU': '#8c8c86', 'Frequency': '#eda100', 'Predictor': '#1baf7a', 'CostOnly': '#eb6834',
          'Q': '#2a78d6', 'Q_gamma0': '#6250d6', 'Oracle': '#3d3d3a',
-         'Plan3_d1': '#86b6ef', 'Plan3_d2': '#e87ba4', 'Plan3_d3': '#008300'}
+         'Plan3_d1': '#86b6ef', 'Plan3_d2': '#e87ba4', 'Plan3_d3': '#008300', 'TrainFreq': '#a0522d'}
 LABEL = {'LRU': 'LRU', 'Frequency': '빈도×비용', 'Predictor': '다음 요청 예측', 'CostOnly': '비용 전용',
          'Q': '선택 Q', 'Q_gamma0': 'Q γ=0', 'Oracle': 'Oracle(하한)',
-         'Plan3_d1': '계획 깊이 1', 'Plan3_d2': '계획 깊이 2', 'Plan3_d3': '계획 깊이 3'}
+         'Plan3_d1': '계획 깊이 1', 'Plan3_d2': '계획 깊이 2', 'Plan3_d3': '계획 깊이 3',
+         'TrainFreq': '학습 빈도×비용'}
 COND = {'ordered_weighted': '순서 유지 · A50/B150/C300', 'ordered_reversed': '순서 유지 · A300/B150/C50',
         'ordered_equal': '순서 유지 · 동일 비용', 'shuffled_equal': '섞기 · 동일 비용',
         'shuffled_weighted': '섞기 · A50/B150/C300', 'shuffled_reversed': '섞기 · A300/B150/C50'}
@@ -42,8 +43,8 @@ def plots(out):
     paired = {(r['condition'], r['contrast'], r['metric']): r for r in read_csv(out / 'paired_comparisons.csv')}
 
     # Policy costs, ordered weighted vs ordered reversed.
-    policies = ['LRU', 'Frequency', 'Predictor', 'CostOnly', 'Q', 'Q_gamma0', 'Oracle']
-    fig, axes = plt.subplots(1, 2, figsize=(12, 4.6), sharex=True)
+    policies = ['LRU', 'Frequency', 'TrainFreq', 'Predictor', 'CostOnly', 'Q', 'Q_gamma0', 'Oracle']
+    fig, axes = plt.subplots(1, 2, figsize=(12, 5), sharex=True)
     for ax, c in zip(axes, ['ordered_weighted', 'ordered_reversed']):
         for i, p in enumerate(policies):
             r = summary[c, p]
@@ -152,6 +153,30 @@ def plots(out):
     ax.grid(axis='x', alpha=.25)
     fig.tight_layout()
     save(fig, out, 'fig5_planning_depth')
+
+    # Equal costs: Q against the stronger request-statistics baselines.
+    policies = ['LRU', 'Frequency', 'Predictor', 'TrainFreq', 'Plan3_d2', 'Q', 'Oracle']
+    fig, axes = plt.subplots(1, 2, figsize=(12, 4.4), sharex=True)
+    for ax, c in zip(axes, ['ordered_equal', 'shuffled_equal']):
+        for i, p in enumerate(policies):
+            r = summary[c, p]
+            m, lo, hi = float(r['mean_cost']), float(r['mean_cost_ci_low']), float(r['mean_cost_ci_high'])
+            ax.barh(i, m, color=COLOR[p], height=.62)
+            ax.errorbar(m, i, xerr=[[m - lo], [hi - m]], color='#2b2b29', capsize=3, lw=1)
+            note = f'{m:.3f}'
+            d = paired.get((c, f'Q - {p}', 'mean_cost'))
+            if d and p not in ('LRU', 'Frequency'):
+                note += f'   Q−{LABEL[p]} {float(d["difference"]):+.3f} [{float(d["ci_low"]):+.3f}, {float(d["ci_high"]):+.3f}]'
+            ax.text(m + 1, i, note, va='center', fontsize=8.5, color='#2b2b29')
+        ax.set_yticks(range(len(policies)), [LABEL[p] for p in policies])
+        ax.invert_yaxis()
+        ax.set_title(COND[c], fontsize=11)
+        ax.set_xlabel('요청당 합성 재로딩 비용 (평균, 95% t CI, 시드 10개)')
+        ax.grid(axis='x', alpha=.25)
+        ax.set_xlim(0, 95)
+    fig.suptitle('동일 비용: 순서 유지에서는 학습 빈도×비용 규칙의 비용이 선택 Q보다 낮았고, 섞기에서는 차이가 뚜렷하지 않았다', fontsize=11)
+    fig.tight_layout()
+    save(fig, out, 'fig6_equal_cost_baselines')
     print('Wrote figures to', out / 'figures')
 
 
