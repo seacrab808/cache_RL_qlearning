@@ -1,0 +1,5 @@
+﻿condition,policy,full_miss_decisions,keeps_new_pair,rate
+ordered_equal,LRU,18333,11067,0.6036655211912944
+ordered_equal,Predictor,18333,11067,0.6036655211912944
+ordered_equal,Plan3_d2,18333,11067,0.6036655211912944
+ordered_equal,Q,14700,14700,1.0

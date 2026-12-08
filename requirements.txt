@@ -1,2 +1,4 @@
-# Experiment and tests use only Python standard library. Plotting:
+# Experiment and tests use only Python standard library. Figures:
 matplotlib>=3.9,<4
+seaborn>=0.13,<1
+pandas>=2.0,<3

@@ -13,14 +13,27 @@ test_gamma_zero_choice_mechanism (test_followup.FollowUp.test_gamma_zero_choice_
 test_planner_bounds_and_predictor_equivalence (test_followup.FollowUp.test_planner_bounds_and_predictor_equivalence) ... ok
 test_planner_is_causal (test_followup.FollowUp.test_planner_is_causal) ... ok
 test_train_frequency_rule (test_followup.FollowUp.test_train_frequency_rule) ... ok
+test_phases_cycle_through_pairs (test_phase_shift.PhaseShift.test_phases_cycle_through_pairs) ... ok
+test_request_shares_are_balanced (test_phase_shift.PhaseShift.test_request_shares_are_balanced) ... ok
+test_splits_are_reproducible_and_disjoint (test_phase_shift.PhaseShift.test_splits_are_reproducible_and_disjoint) ... ok
 test_reproduce_csv_and_replay_saved_q (test_pipeline.Pipeline.test_reproduce_csv_and_replay_saved_q) ... ok
+test_q_rule_reproduces_the_original_trainer (test_rl_variants.Variants.test_q_rule_reproduces_the_original_trainer) ... ok
+test_rules_agree_without_bootstrapping (test_rl_variants.Variants.test_rules_agree_without_bootstrapping) ... ok
+test_targets_differ_and_stay_bounded (test_rl_variants.Variants.test_targets_differ_and_stay_bounded) ... ok
 test_warmup_and_recency (test_workload_and_bound.BoundaryChecks.test_warmup_and_recency) ... ok
 test_weighted_oracle_is_not_farthest_next_use (test_workload_and_bound.BoundaryChecks.test_weighted_oracle_is_not_farthest_next_use) ... ok
 
 ----------------------------------------------------------------------
-Ran 18 tests in 18.326s
+Ran 24 tests in 17.088s
 
 OK
+
+step request before after cost
+1 A empty A 50
+2 B A AB 150
+3 A AB BA 0
+4 C BA AC 300
+5 B AC CB 150
 
 step request before after cost
 1 A empty A 50

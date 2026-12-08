@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "metric_rows": 27000,
+  "workloads_regenerated": 2020,
+  "split_overlaps": 0,
+  "q_table_replays": 3600,
+  "online_below_oracle_rows": 0,
+  "miss_cost_sum_mismatches": 0
+}

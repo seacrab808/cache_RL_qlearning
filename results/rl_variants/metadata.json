@@ -1,0 +1,23 @@
+{
+  "created": "2026-12-08",
+  "note": "Post-hoc comparison of bootstrap targets; same data, seeds and schedules as the stored runs.",
+  "rules": [
+    "q",
+    "sarsa",
+    "expected"
+  ],
+  "gammas": [
+    0.0,
+    0.9,
+    0.99
+  ],
+  "q_rule_episodes_equal_to_stored": 5400,
+  "elapsed_seconds": 555.0912124998868,
+  "python": "3.13.9",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "source_sha256": {
+    "cache_rl.py": "0d87d6deda657e09765dda79cfb31f16b1bd273016eae768892d84ba0c3f080b",
+    "phase_shift.py": "a267007f87ad398dd39a9764d57ded8e906084dcb3f2df4504b80e5a23a0ba9a",
+    "rl_variants.py": "74d31f64bf81eda38254a9812b673bdf183d42a34d3293a3408b10184cee4e16"
+  }
+}

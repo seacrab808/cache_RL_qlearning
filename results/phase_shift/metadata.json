@@ -1,0 +1,46 @@
+{
+  "created": "2026-12-08",
+  "note": "Designed after the main results; design fixed in PROTOCOL.md before this run.",
+  "config": {
+    "seed_start": 20,
+    "seeds": 10,
+    "length": 500,
+    "phase": 10,
+    "train_episodes": 160,
+    "validation_episodes": 12,
+    "test_episodes": 30,
+    "costs": {
+      "equal": [
+        100,
+        100,
+        100
+      ],
+      "weighted": [
+        50,
+        150,
+        300
+      ],
+      "reversed": [
+        300,
+        150,
+        50
+      ]
+    }
+  },
+  "seed_offsets": {
+    "train": 500000000,
+    "validation": 600000000,
+    "test": 700000000
+  },
+  "exploration_seed_offset": 800000000,
+  "elapsed_seconds": 276.7153444001451,
+  "cpu_seconds": 269.375,
+  "python": "3.13.9",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "cpu": "AMD64 Family 23 Model 113 Stepping 0, AuthenticAMD",
+  "source_sha256": {
+    "cache_rl.py": "0d87d6deda657e09765dda79cfb31f16b1bd273016eae768892d84ba0c3f080b",
+    "followup.py": "6dd21a4cb51640f37bc7012aed578efe927f6f9614e32d0d3ef2571af6827617",
+    "phase_shift.py": "d7d06113f22d74bbdd2eb3ef7d3ec0df782d694fb92938c596d62313385c4d8d"
+  }
+}
