@@ -116,7 +116,7 @@ background = """<section id="background">
 protocol = section('protocol').replace('</section>', '<p class="note">추가 실험 1–4는 주 실험 결과를 확인한 뒤 설계한 후속 분석이다. 같은 시드 10~19와 시드당 평가 30개 요청열을 그대로 쓰고, 선택된 Q표는 다시 학습하지 않는다. γ=0 행동 분석용 Q표만 같은 시드·학습 데이터로 다시 만들었으며, 평가 비용이 주 실험과 에피소드 단위로 일치함을 확인했다.</p></section>')
 environment = section('environment').replace(
     '<tr><th scope="row">Oracle</th>',
-    '<tr class="key-row"><th scope="row">CostOnly <span class="tag">추가</span></th><td>가득 찬 미스에서 두 상주 모델 중 재로딩 비용이 가장 낮은 모델을 퇴출한다. 비용 동점은 LRU(가장 오래 쓴 모델)로 처리한다. 학습이 없고 요청 기록을 보지 않는다.</td><td>없음</td></tr>'
+    '<tr class="key-row"><th scope="row">CostOnly <span class="tag">추가</span></th><td>가득 찬 미스에서 두 상주 모델 중 재로딩 비용이 가장 낮은 모델을 퇴출한다. 비용 동점은 LRU(마지막 요청이 가장 오래된 모델)로 처리한다. 학습 데이터는 쓰지 않으며 동점일 때 캐시 최근성을 사용한다.</td><td>없음</td></tr>'
     '<tr class="key-row"><th scope="row">TrainFreq <span class="tag">추가</span></th><td>그 시드의 학습 요청열 전체에서 센 모델별 요청 횟수 × 재로딩 비용이 가장 작은 상주 모델을 퇴출한다. 동점은 ID가 작은 모델. 요청 기록이나 문맥은 보지 않는다.</td><td>없음</td></tr>'
     '<tr><th scope="row">Plan3_d1–d3 <span class="tag">추가</span></th><td>Q와 같은 요청 정보(현재+직전 두 요청)로 학습 요청열에서 다음 요청 확률을 추정한다. 캐시 집합 전이를 따라 다음 1~3요청의 기대 누적 비용을 최소화한다. 실제 미래 요청은 보지 않는다.</td><td>깊이 ∈ {1, 2, 3} 모두 보고</td></tr>'
     '<tr><th scope="row">Oracle</th>')
@@ -257,7 +257,7 @@ followup_freq = f'''<section id="followup-freq">
 <li><strong>순서 유지·동일 비용.</strong> 학습 빈도×비용은 {n(S['ordered_equal', 'TrainFreq']['mean_cost'])}로 선택 Q({n(S['ordered_equal', 'Q']['mean_cost'])})보다 낮았다(Q − 학습 빈도 {pc('ordered_equal', 'Q - TrainFreq')}). 추가 실험 3의 계획 깊이 2와는 평가 에피소드 300개 전부에서 행동과 캐시까지 같았다. 같은 비용에서는 학습 요청 전체의 빈도(가장 자주 요청되는 B를 우선 남김)만으로 깊이 2 계획의 결과가 재현됐다.</li>
 <li><strong>섞기·동일 비용.</strong> Q − 학습 빈도 {pc('shuffled_equal', 'Q - TrainFreq')}로 차이가 뚜렷하지 않았다.</li>
 <li><strong>차등·뒤집기 비용.</strong> 모델별 빈도 차이(약 1.5배)보다 비용 차이(최대 6배)가 커서 빈도×비용의 순위가 비용 순위와 같아진다. 그래서 학습 빈도 − 비용 전용은 네 조건 모두 0이었고, Q와의 차이도 뚜렷하지 않았다(순서 유지·차등 {pc(w, 'Q - TrainFreq')}, 순서 유지·뒤집기 {pc(r_, 'Q - TrainFreq')}).</li>
-<li><strong>정리.</strong> Q는 LRU보다 크게 낮았지만, 이번 요청 생성기에서는 그 이익의 상당 부분을 「비싼 모델과 자주 쓰는 모델을 남긴다」는 학습 없는 규칙으로 설명할 수 있었다. 요청 순서 자체의 가치를 보려면 전역 빈도가 같은 요청열에서 다시 비교해야 한다(<a href="#next">향후 과제</a>).</li></ul>
+<li><strong>정리.</strong> Q는 LRU보다 크게 낮았지만, 이번 요청 생성기에서는 그 이익의 상당 부분을 「비싼 모델과 자주 쓰는 모델을 남긴다」는 TrainFreq 규칙으로 설명할 수 있었다. 요청 순서 자체의 가치를 보려면 전역 빈도가 같은 요청열에서 다시 비교해야 한다(<a href="#next">향후 과제</a>).</li></ul>
 <p class="note">구간에 0이 포함된 비교는 「이번 실험에서 차이가 뚜렷하지 않다」로만 해석하며 통계적 동등성을 주장하지 않는다. 다중 비교 보정은 하지 않았다.</p>
 </section>'''
 
@@ -305,8 +305,8 @@ summary = f'''<section id="summary" class="summary">
 <li><strong>순서 유지·차등 비용(A50/B150/C300)에서 선택 Q의 이점은 「가장 싼 상주 모델 퇴출」 규칙으로 거의 재현된다.</strong> 선택 Q는 LRU·다음 요청 예측·빈도×비용보다 낮았다: Q−LRU {pc(w, 'Q - LRU')}, Q−예측 {pc(w, 'Q - Predictor')}, Q−빈도 {pc(w, 'Q - Frequency')}. 그러나 학습 없는 비용 전용 규칙과의 차이는 {pc(w, 'Q - CostOnly')}로 뚜렷하지 않았고, 비용 전용−예측도 {pc(w, 'CostOnly - Predictor')}였다.</li>
 <li><strong>현재 구현의 γ=0 Q는 「모델 ID가 앞선 상주 모델 퇴출」로 동작한다.</strong> 가득 찬 미스의 두 행동 값이 학습 뒤 정확히 −비용/100으로 같아져 A→B→C 동점 규칙이 선택을 정한다. 평가의 가득 찬 미스 전부에서 이 규칙과 일치했다. A가 가장 싼 매핑에서는 이 규칙이 비용 전용과 같은 행동이고, 비용을 뒤집으면 가장 비싼 A를 내보내 {n(S[r_, 'Q_gamma0']['mean_cost'])}로 악화된다(Q γ=0−비용 전용 {pc(r_, 'Q_gamma0 - CostOnly')}).</li>
 <li><strong>비용을 뒤집은 순서 유지 조건에서도 결론은 비용 매핑에 좌우된다.</strong> 선택 Q는 가득 찬 미스의 {100 * float(AG[r_, 'Q']['agree_cheapest_rate']):.1f}%에서 가장 싼 모델을 퇴출했고, Q−비용 전용 {pc(r_, 'Q - CostOnly')}, Q−예측 {pc(r_, 'Q - Predictor')}로 둘 다 뚜렷하지 않았다.</li>
-<li><strong>동일 비용에서 Q가 LRU보다 낮았던 이익은 학습 요청의 모델별 빈도로 대부분 설명된다.</strong> 동일 비용에서 비용 전용은 LRU와 같고, Q−비용 전용(=LRU)은 순서 유지 {pc('ordered_equal', 'Q - CostOnly')}, 섞기 {pc('shuffled_equal', 'Q - CostOnly')}였다. 그러나 학습 요청 전체의 빈도×비용이 가장 작은 모델을 내보내는 학습 없는 규칙과 비교하면 Q−학습 빈도×비용은 순서 유지 {pc('ordered_equal', 'Q - TrainFreq')}(이 규칙이 더 낮음), 섞기 {pc('shuffled_equal', 'Q - TrainFreq')}(뚜렷하지 않음)였다. B가 모든 묶음에 등장하므로, 자주 요청되는 B를 우선 남기는 이 규칙만으로 같은 수준의 비용이 나왔다.</li>
-<li><strong>강한 학습 없는 기준선을 넣으면, 여섯 조건 중 Q의 비용이 뚜렷하게 낮은 조건은 없었다.</strong> 차등·뒤집기 비용에서는 학습 빈도×비용의 순위가 비용 순위와 같아져 비용 전용과 같은 평균을 냈다. Q는 LRU를 크게 개선했지만, 이번 요청 생성기에서 그 개선의 상당 부분은 비용과 전역 인기도로 설명할 수 있었다.</li>
+<li><strong>동일 비용에서 Q가 LRU보다 낮았던 이익은 학습 요청의 모델별 빈도로 대부분 설명된다.</strong> 동일 비용에서 비용 전용은 LRU와 같고, Q−비용 전용(=LRU)은 순서 유지 {pc('ordered_equal', 'Q - CostOnly')}, 섞기 {pc('shuffled_equal', 'Q - CostOnly')}였다. 그러나 학습 요청 전체의 빈도×비용이 가장 작은 모델을 내보내는 TrainFreq 규칙과 비교하면 Q−학습 빈도×비용은 순서 유지 {pc('ordered_equal', 'Q - TrainFreq')}(이 규칙이 더 낮음), 섞기 {pc('shuffled_equal', 'Q - TrainFreq')}(뚜렷하지 않음)였다. B가 모든 묶음에 등장하므로, 자주 요청되는 B를 우선 남기는 이 규칙만으로 같은 수준의 비용이 나왔다.</li>
+<li><strong>TrainFreq와 비교하면, 여섯 조건 중 Q의 비용이 뚜렷하게 낮은 조건은 없었다.</strong> 차등·뒤집기 비용에서는 학습 빈도×비용의 순위가 비용 순위와 같아져 비용 전용과 같은 평균을 냈다. Q는 LRU를 크게 개선했지만, 이번 요청 생성기에서 그 개선의 상당 부분은 비용과 전역 인기도로 설명할 수 있었다.</li>
 <li><strong>명시적 요청 기록의 추가 이익은 여섯 조건 모두 뚜렷하지 않았다</strong>(예: 순서 유지·동일 비용 Q_no_history−Q {ci(OLD['ordered_equal', 'Q - Q_no_history'], -1)}).</li></ol>
 <div class="cards"><div class="card"><strong>6개 조건</strong><span>주 실험 4 + 비용 뒤집기 2</span></div><div class="card"><strong>10개 시드</strong><span>시드당 평가 30 × 500요청</span></div><div class="card"><strong>18개 테스트</strong><span>모두 통과 · 추가 실험 실행 {META['elapsed_seconds']:.0f}초</span></div></div>
 <figure>{img('fig1_main_ordered_costs', '메인 그림')}<figcaption>메인 그림. 순서 유지 조건의 두 비용 매핑에서 정책별 요청당 비용(95% t CI). 오른쪽 숫자 = 선택 Q − 해당 정책. 상세는 <a href="#followup-cost">추가 실험 1</a>.</figcaption></figure>
