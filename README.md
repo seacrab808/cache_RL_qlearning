@@ -20,6 +20,7 @@
 |---|---|
 | 🎮 인터랙티브 시연 | [seacrab808.github.io/cache_RL_qlearning/demo](https://seacrab808.github.io/cache_RL_qlearning/demo/) |
 | 📊 전체 결과 보고서 | [seacrab808.github.io/cache_RL_qlearning/reports/report.html](https://seacrab808.github.io/cache_RL_qlearning/reports/report.html) |
+| 🖥️ 발표 자료 | [`reports/presentation.pptx`](reports/presentation.pptx) |
 | 📁 학습된 Q표 (JSON) | `results/main/q_tables/`, `results/sensitivity/q_tables/`, `results/phase_shift/q_tables/` |
 
 ## 1. 주제와 목표
