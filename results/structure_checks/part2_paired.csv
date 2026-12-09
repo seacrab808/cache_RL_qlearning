@@ -1,0 +1,19 @@
+﻿variant,contrast,difference,ci_low,ci_high,conclusion
+len4,Q - LRU,-6.231333333333334,-6.390015930178399,-6.072650736488268,Q_lower
+len4,Q - TrainFreq,-8.350000000000001,-8.536193096327683,-8.16380690367232,Q_lower
+len4,Q - Predictor,-6.231333333333334,-6.390015930178399,-6.072650736488268,Q_lower
+len4,Q - Plan3_d2,-4.176000000000001,-4.6736146542411285,-3.678385345758873,Q_lower
+len4,Q - CachePredictor,0.0,0.0,0.0,unclear
+len4,Q - PhaseRule,0.0,0.0,0.0,unclear
+len20,Q - LRU,-1.1886666666666665,-1.256113035989651,-1.121220297343682,Q_lower
+len20,Q - TrainFreq,-14.47,-14.637562589083158,-14.302437410916843,Q_lower
+len20,Q - Predictor,-1.1886666666666665,-1.256113035989651,-1.121220297343682,Q_lower
+len20,Q - Plan3_d2,-1.1886666666666665,-1.256113035989651,-1.121220297343682,Q_lower
+len20,Q - CachePredictor,-0.8933333333333332,-0.9833997276190621,-0.8032669390476043,Q_lower
+len20,Q - PhaseRule,0.0,0.0,0.0,unclear
+random_order,Q - LRU,0.0,0.0,0.0,unclear
+random_order,Q - TrainFreq,-10.603333333333333,-10.840992123478955,-10.365674543187712,Q_lower
+random_order,Q - Predictor,0.0,0.0,0.0,unclear
+random_order,Q - Plan3_d2,0.0,0.0,0.0,unclear
+random_order,Q - CachePredictor,0.0,0.0,0.0,unclear
+random_order,Q - PhaseRule,-2.5306666666666664,-2.6160430992034844,-2.4452902341298484,Q_lower

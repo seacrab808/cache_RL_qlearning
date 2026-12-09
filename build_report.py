@@ -31,7 +31,6 @@ SEL = read_csv(ROOT / 'results' / 'main' / 'selection.csv') + read_csv(ROOT / 'r
 PH = ROOT / 'results' / 'phase_shift'
 PS = {(r['condition'], r['policy']): r for r in read_csv(PH / 'summary.csv')}
 PP = {(r['condition'], r['contrast']): r for r in read_csv(PH / 'paired_comparisons.csv')}
-PB = {r['policy']: r for r in read_csv(PH / 'boundary_decisions.csv')}
 PVAL = json.loads((PH / 'validation.json').read_text(encoding='utf-8'))
 PMETA = json.loads((PH / 'metadata.json').read_text(encoding='utf-8'))
 PSEL = read_csv(PH / 'selection.csv')
@@ -39,6 +38,15 @@ RL = ROOT / 'results' / 'rl_variants'
 RS = {(r['generator'], r['condition'], r['rule'], r['gamma']): r for r in read_csv(RL / 'summary.csv')}
 RP = {(r['generator'], r['condition'], r['contrast'], r['gamma']): r for r in read_csv(RL / 'paired_comparisons.csv')}
 RMETA = json.loads((RL / 'metadata.json').read_text(encoding='utf-8'))
+SC = ROOT / 'results' / 'structure_checks'
+C1 = {(r['condition'], r['policy']): r for r in read_csv(SC / 'part1_summary.csv')}
+C1P = {(r['condition'], r['contrast']): r for r in read_csv(SC / 'part1_paired.csv')}
+C2 = {(r['variant'], r['policy']): r for r in read_csv(SC / 'part2_summary.csv')}
+C2P = {(r['variant'], r['contrast']): r for r in read_csv(SC / 'part2_paired.csv')}
+CB = {r['policy']: r for r in read_csv(SC / 'boundary_accuracy.csv')}
+CH = read_csv(SC / 'part4_holm.csv')
+CSEL = read_csv(SC / 'part2_selection.csv')
+CMETA = json.loads((SC / 'metadata.json').read_text(encoding='utf-8'))
 FIG = ROOT / 'figures'
 TESTS = len(re.findall(r'\.\.\. ok', (ROOT / 'tests' / 'verification.txt').read_text(encoding='utf-8')))
 
@@ -350,11 +358,11 @@ followup_phase = f'''<section id="followup-phase">
 <ul class="keylist">
 <li><strong>순서 유지 세 조건 모두에서 선택 Q가 강화학습을 쓰지 않는 여섯 기준선 전부보다 낮았다.</strong> 가장 낮은 기준선과의 차이는 동일 비용 {pd_(pe, best_baseline(pe))}({LAB[best_baseline(pe)]} 대비), A50/B150/C300 {pd_(pw, best_baseline(pw))}({LAB[best_baseline(pw)]} 대비), A300/B150/C50 {pd_(pr, best_baseline(pr))}({LAB[best_baseline(pr)]} 대비)이고 세 구간 모두 0을 포함하지 않는다. 주 비교인 Q − 학습 빈도×비용은 {pd_(pe, 'TrainFreq')}, {pd_(pw, 'TrainFreq')}, {pd_(pr, 'TrainFreq')}, Q − 비용 전용은 {pd_(pe, 'CostOnly')}, {pd_(pw, 'CostOnly')}, {pd_(pr, 'CostOnly')}였다.</li>
 <li><strong>동일 비용에서 Q는 Oracle에 가까웠다.</strong> 선택 Q {n(PS[pe, 'Q']['mean_cost'])}, Oracle {n(PS[pe, 'Oracle']['mean_cost'])}로 차이는 {n(PS[pe, 'Q']['gap'])}이다. 구간마다 한 번의 미스는 피할 수 없으므로 요청당 약 10이 하한이다.</li>
-<li><strong>이유는 Q의 상태에 캐시 내용이 들어 있다는 점이다.</strong> 이 요청열에서 가득 찬 미스는 구간이 바뀔 때만 생긴다. 예를 들어 캐시가 {{A, B}}인데 C가 요청됐다면 새 구간은 BC이고 A를 내보내야 한다. Q표의 가득 찬 미스 상태는 (C 요청 | A·B 적재), (A 요청 | B·C 적재), (B 요청 | A·C 적재) 세 종류뿐이었고, 선택 Q는 평가의 가득 찬 미스 {int(PB['Q']['full_miss_decisions']):,}건 전부에서 새 구간의 쌍을 남겼다. LRU·다음 요청 예측·계획 깊이 2는 {int(PB['LRU']['full_miss_decisions']):,}건 중 {100 * float(PB['LRU']['rate']):.1f}%에 그쳤다. 예측과 계획 정책은 최근 요청만 보는데, 「A 다음 C」라는 문맥은 CA 구간 안에서도, AB→BC 전환에서도 나타나 둘을 구분하지 못한다.</li>
+<li><strong>이유는 Q의 상태에 캐시 내용이 들어 있다는 점이다.</strong> 이 요청열에서 가득 찬 미스는 구간이 바뀔 때만 생긴다. 예를 들어 캐시가 {{A, B}}인데 C가 요청됐다면 새 구간은 BC이고 A를 내보내야 한다. Q표의 가득 찬 미스 상태는 (C 요청 | A·B 적재), (A 요청 | B·C 적재), (B 요청 | A·C 적재) 세 종류뿐이었고, 모든 정책에 같은 분모를 쓰도록 구간 경계마다 새 모델이 처음 요청된 직후의 캐시를 보면, 선택 Q는 경계 {int(CB['Q']['boundaries']):,}개 전부에서 새 구간의 쌍을 남겼고 LRU·다음 요청 예측·계획 깊이 2는 {100 * float(CB['LRU']['rate']):.1f}%였다. 예측과 계획 정책은 최근 요청만 보는데, 「A 다음 C」라는 문맥은 CA 구간 안에서도, AB→BC 전환에서도 나타나 둘을 구분하지 못한다.</li>
 <li><strong>빈도·비용 규칙은 이 요청열에서 오히려 나빴다.</strong> 학습 빈도×비용은 세 모델의 횟수가 거의 같아 사실상 고정 순위로 퇴출하고, 동일 비용에서 {n(PS[pe, 'TrainFreq']['mean_cost'])}로 LRU({n(PS[pe, 'LRU']['mean_cost'])})보다 높았다. 차등·뒤집기 비용에서는 비용 전용과 같은 행동이 되어 가장 비싼 모델을 캐시에 고정하고, 나머지 구간에서 미스를 반복한다.</li>
 <li><strong>순서를 섞으면 이점이 사라졌다.</strong> 섞기·차등·뒤집기에서는 Q, 비용 전용, 학습 빈도×비용, 예측, 계획 깊이 2의 비용이 모두 같았다. 섞기·동일 비용에서는 Q − LRU {pd_('shuffled_equal', 'LRU')}로 뚜렷하지 않았고, 계획 깊이 2가 Q보다 조금 낮았다(Q − 계획 깊이 2 {pd_('shuffled_equal', 'Plan3_d2')}).</li>
 <li><strong>명시적 요청 기록.</strong> 순서 유지·A50/B150/C300에서 기록 제거 Q는 선택 Q보다 높았다(Q − 기록 제거 Q {pd_(pw, 'Q_no_history')}). 열두 조건 중 명시적 기록의 이익이 구간 밖으로 나온 것은 이 조건뿐이다. 동일 비용에서는 두 Q가 같은 비용을 냈다.</li></ul>
-<p class="note">이 실험은 주 실험 결과를 본 뒤 빈도 정보를 없애려고 설계한 사후 실험이다. 쌍이 정해진 순서로 순환하는 한 종류의 생성기에서 얻은 결과이며, 다른 구간 길이나 무작위 전환에서는 확인하지 않았다. 예측·계획 기준선은 캐시 내용을 입력으로 쓰지 않으므로, 캐시 내용을 쓰는 규칙 기반 정책이 Q와 같은 비용을 낼 가능성은 남아 있다. 다중 비교 보정은 하지 않았다.</p>
+<p class="note">이 실험은 주 실험 결과를 본 뒤 빈도 정보를 없애려고 설계한 사후 실험이다. 다른 구간 길이, 무작위 전환, 캐시 내용을 쓰는 기준선, 다중 비교 보정은 <a href="#followup-checks">추가 점검 7</a>에서 사후로 확인했다.</p>
 </section>'''
 
 RULE = {'q': 'Q-learning', 'sarsa': 'SARSA', 'expected': 'Expected SARSA'}
@@ -404,14 +412,71 @@ followup_rl = f'''<section id="followup-rl">
 <p class="note">추가 실험 4·5 뒤에 설계한 사후 비교다. 비교 조건과 방법은 실행 전에 <code>PROTOCOL.md</code>에 적었다. 실행 시간 {RMETA['elapsed_seconds']:.0f}초. 다중 비교 보정은 하지 않았다.</p>
 </section>'''
 
+def c1(c, p):
+    r = C1[c, p]
+    return f"{n(r['mean_cost'])} [{n(r['ci_low'])}, {n(r['ci_high'])}]"
+
+
+def c2(v, p):
+    r = C2[v, p]
+    return f"{n(r['mean_cost'])} [{n(r['ci_low'])}, {n(r['ci_high'])}]"
+
+
+C2BASE = ['LRU', 'TrainFreq', 'Predictor', 'Plan3_d2']
+CVAR = {'len4': '구간 길이 4', 'len20': '구간 길이 20', 'random_order': '구간 10 · 다음 쌍 무작위'}
+CLAB = {'CachePredictor': 'Q와 같은 상태의 1단계 예측', 'PhaseRule': '순환을 아는 규칙'}
+
+
+def c2best(v):
+    return min(C2BASE, key=lambda p: round(float(C2[v, p]['mean_cost']), 9))
+
+
+check1_rows = ''.join(
+    f'<tr><th scope="row">{COND[c]}</th><td>{pm(c, best_baseline(c))} ({LAB[best_baseline(c)]})</td><td>{c1(c, "CachePredictor")}</td>'
+    f'<td>{c1(c, "Q")}</td><td>{c1(c, "PhaseRule")}</td><td>{ci(C1P[c, "Q - CachePredictor"])}</td><td>{ci(C1P[c, "Q - PhaseRule"])}</td></tr>'
+    for c in PCONDS[:3])
+check2_rows = ''.join(
+    f'<tr><th scope="row">{CVAR[v]}</th><td>{c2(v, c2best(v))} ({LAB[c2best(v)]})</td><td>{c2(v, "CachePredictor")}</td><td>{c2(v, "Q")}</td>'
+    f'<td>{c2(v, "PhaseRule")}</td><td>{c2(v, "Oracle")}</td><td>{ci(C2P[v, f"Q - {c2best(v)}"])}</td></tr>' for v in CVAR)
+boundary_rows = ''.join(
+    f'<tr><th scope="row">{LAB.get(p, CLAB.get(p, p))}</th><td>{int(CB[p]["new_pair_held"]):,} / {int(CB[p]["boundaries"]):,}</td><td>{100 * float(CB[p]["rate"]):.1f}%</td></tr>'
+    for p in ('LRU', 'Predictor', 'Plan3_d2', 'CachePredictor', 'PhaseRule', 'Q'))
+holm_max = max(CH, key=lambda r: float(r['p_holm']))
+holm_all = all(r['holm_significant'] == 'True' for r in CH)
+cgamma = sum(r['selected'] == 'True' and float(r['gamma']) == .9 for r in CSEL)
+csel = sum(r['selected'] == 'True' for r in CSEL)
+
+followup_checks = f'''<section id="followup-checks">
+<h2>추가 점검 7 · 구간 전환 이점은 어디서 오나 <span class="tag">사후 점검</span></h2>
+<p><strong>질문.</strong> 추가 실험 5의 이점은 가치 학습에서 왔는가, Q가 보는 상태(캐시 내용)에서 왔는가? 구조를 아는 규칙으로는 같은 일을 할 수 없는가? 다른 구간 구조에서도 유지되는가? 결과를 본 뒤 추가한 점검이며 <code>PROTOCOL.md</code>에 실행 전 사양이 없다(<code>structure_checks.py</code>).</p>
+<ul><li><strong>같은 상태의 1단계 예측.</strong> Q와 같은 상태·학습 요청열을 쓰되 가치 학습 없이, 그 상태 다음에 올 요청 횟수 × 비용이 가장 작은 상주 모델을 내보낸다. 통계는 무작위 퇴출로 학습 요청열을 돌며 모은다.</li>
+<li><strong>순환을 아는 규칙.</strong> AB→BC→CA 순환을 미리 알려주고, 가득 찬 미스에서 다음 쌍 밖의 모델을 내보낸다. 학습하지 않는 사전 지식이다.</li>
+<li><strong>구간 구조 변경.</strong> 동일 비용, 새 시드 30~39에서 구간 길이 4·20, 그리고 길이 10이지만 다음 쌍을 남은 두 쌍 중 무작위로 고르는 요청열. γ는 검증으로 선택한다.</li></ul>
+<figure>{img('fig8_structure_checks', '사후 점검 결과', FIG)}<figcaption>그림 C1. Oracle보다 높은 요청당 비용. 왼쪽: 구간 전환·순서 유지 세 조건. 오른쪽: 동일 비용에서 구간 구조를 바꾼 요청열.</figcaption></figure>
+<div class="tablebox" tabindex="0" role="region" aria-label="표 C1"><table class="numeric wide"><caption>표 C1. 구간 전환·순서 유지의 요청당 비용 [95% CI]과 짝지은 차이</caption>
+<thead><tr><th scope="col">조건</th><th scope="col">가장 낮은 기존 기준선</th><th scope="col">같은 상태 1단계 예측</th><th scope="col">선택 Q</th><th scope="col">순환을 아는 규칙</th><th scope="col">Q − 예측</th><th scope="col">Q − 규칙</th></tr></thead><tbody>{check1_rows}</tbody></table></div>
+<div class="tablebox" tabindex="0" role="region" aria-label="표 C2"><table class="numeric wide"><caption>표 C2. 구간 구조를 바꾼 요청열(동일 비용, 시드 30~39)의 요청당 비용 [95% CI]</caption>
+<thead><tr><th scope="col">요청열</th><th scope="col">가장 낮은 기존 기준선</th><th scope="col">같은 상태 1단계 예측</th><th scope="col">선택 Q</th><th scope="col">순환을 아는 규칙</th><th scope="col">Oracle</th><th scope="col">Q − 가장 낮은 기존 기준선</th></tr></thead><tbody>{check2_rows}</tbody></table></div>
+<div class="tablebox" tabindex="0" role="region" aria-label="표 C3"><table class="numeric"><caption>표 C3. 구간 경계에서 새 쌍을 남긴 비율 (구간 전환·순서 유지·동일 비용, 공통 분모)</caption>
+<thead><tr><th scope="col">정책</th><th scope="col">새 쌍 유지 / 경계</th><th scope="col">비율</th></tr></thead><tbody>{boundary_rows}</tbody></table></div>
+<h3>해석</h3>
+<ul class="keylist">
+<li><strong>상태 정보만으로는 Q의 이점이 다 설명되지 않았다.</strong> 같은 상태를 보는 1단계 예측과 비교하면 Q − 예측은 동일 비용 {ci(C1P[pe, 'Q - CachePredictor'])}, A300/B150/C50 {ci(C1P[pr, 'Q - CachePredictor'])}였다. A50/B150/C300에서는 {ci(C1P[pw, 'Q - CachePredictor'])}로 차이가 뚜렷하지 않았다. 이 비교는 예측기 하나에 대한 것이며, 캐시 내용을 쓰는 다단계 계획기는 만들지 않았다.</li>
+<li><strong>순환을 아는 규칙은 Q와 같거나 더 낮았다.</strong> 동일 비용에서는 둘 다 {n(C1[pe, 'Q']['mean_cost'])}였고, 비용이 다르면 Q − 규칙이 {ci(C1P[pw, 'Q - PhaseRule'])}, {ci(C1P[pr, 'Q - PhaseRule'])}였다. 따라서 Q의 가치는 규칙보다 낫다는 데 있지 않고, <strong>순환 구조를 알려주지 않아도 학습 데이터에서 같은 행동을 찾아냈다</strong>는 데 있다.</li>
+<li><strong>이점은 다음 구간을 예측할 수 있을 때만 나타났다.</strong> 구간 길이 4와 20에서도 Q는 가장 낮은 기존 기준선보다 낮았다({ci(C2P['len4', f'Q - {c2best("len4")}'])}, {ci(C2P['len20', f'Q - {c2best("len20")}'])}). 다음 쌍이 무작위이면 Q는 LRU와 같은 {n(C2['random_order', 'Q']['mean_cost'])}였고, 순환을 가정한 규칙은 {n(C2['random_order', 'PhaseRule']['mean_cost'])}로 나빠졌다. γ는 {csel}회 중 {cgamma}회 0.9가 선택됐다.</li>
+<li><strong>다중 비교.</strong> 추가 실험 5의 순서 유지 비교 18개(Q − 기준선 6개 × 비용 3개)에 Holm 보정을 적용하면 보정 p값이 {'모두 0.05 미만이었다' if holm_all else '일부 0.05 이상이었다'}. 가장 큰 값은 {COND[holm_max['condition']]}의 선택 Q − {LAB[holm_max['contrast'].split(' - ')[1]]}({float(holm_max['p_holm']):.3f})다.</li></ul>
+<p class="note">주 실험과 추가 실험 5의 결과를 본 뒤 추가한 사후 점검이다. 저장된 구간 전환 Q표를 다시 평가한 비용은 저장된 결과와 같았다. 실행 시간 {CMETA['elapsed_seconds']:.0f}초.</p>
+</section>'''
+
 validation = section('validation').replace('</section>', f'''<h3>추가 실험 검증</h3>
-<ul><li><strong>자동 테스트 {TESTS}개 통과.</strong> 추가 테스트는 구간 전환 생성기(구간·순환·요청 비율·분할 재현성), 세 부트스트랩 규칙(Q 규칙이 원본 학습기와 같은 표를 만드는지, γ=0에서 세 규칙이 같은지), 비용 전용과 학습 빈도×비용 규칙의 퇴출·동점, 길이 1~7 전 요청열에서 동일 비용 비용 전용 = LRU, 계획기의 Oracle 하한·인과성·기존 예측 정책과의 동치, γ=0의 −비용/100 고정과 ID 동점 처리 및 미방문 행동 우선을 확인한다. 기록: <code>tests/verification.txt</code>.</li>
+<ul><li><strong>자동 테스트 {TESTS}개 통과.</strong> 추가 테스트는 구간 전환 생성기(구간·순환·요청 비율·분할 재현성), 세 부트스트랩 규칙(Q 규칙이 원본 학습기와 같은 표를 만드는지, γ=0에서 세 규칙이 같은지), 사후 점검(순환 규칙의 퇴출, 경계 정확도의 공통 분모, 무작위 순서 생성기), 비용 전용과 학습 빈도×비용 규칙의 퇴출·동점, 길이 1~7 전 요청열에서 동일 비용 비용 전용 = LRU, 계획기의 Oracle 하한·인과성·기존 예측 정책과의 동치, γ=0의 −비용/100 고정과 ID 동점 처리 및 미방문 행동 우선을 확인한다. 기록: <code>tests/verification.txt</code>.</li>
 <li><strong>추가 실험 검증 {VAL['status']}</strong> (<code>results/followup/validation.json</code>): 새 지표 {VAL['new_metric_rows']:,}행, Oracle보다 비용이 낮은 행 {VAL['online_below_oracle_rows']}개, 모델별 미스 비용 합 ≠ 총비용인 행 {VAL['miss_cost_sum_mismatches']}개, 동일 비용 비용 전용 vs LRU 불일치 요청 {VAL['costonly_vs_lru_mismatched_requests']}/{VAL['costonly_vs_lru_equal_requests']:,}개. 학습 빈도×비용과 계획 깊이 2가 행동·캐시까지 같은 에피소드: {', '.join(f'{COND[c]} {VAL["trainfreq_vs_plan3_d2_identical_episodes"][c]}' for c in CONDS)}.</li>
 <li><strong>이식성.</strong> 원본 결과 폴더 경로는 POSIX 형식으로 저장하고, 원본 <code>metrics.csv</code>와 <code>cache_rl.py</code> 해시는 줄바꿈(CRLF/LF)을 통일해 비교한다. Windows와 Linux 복제본에서 같은 검증을 통과하도록 하기 위한 것이다.</li>
 <li><strong>주 실험 재현 확인.</strong> 다시 만든 γ=0 Q, 저장된 선택 Q, 두 요청 문맥 깊이 1 계획기의 총비용이 기존 <code>metrics.csv</code>의 Q_gamma0, Q, Predictor와 모든 평가 에피소드(1,800개)에서 같았다. Oracle 비용도 다시 계산해 일치했다. 원본 <code>metrics.csv</code> 해시는 실행 전후 같았다.</li>
 <li><strong>구간 전환 실험 검증 {PVAL['status']}</strong> (<code>results/phase_shift/validation.json</code>): 요청열 {PVAL['workloads_regenerated']:,}쌍을 시드에서 다시 만들어 저장본과 비교, 분할 간 중복 {PVAL['split_overlaps']}개, 저장된 Q표 재생 {PVAL['q_table_replays']:,}에피소드 일치, Oracle보다 비용이 낮은 행 {PVAL['online_below_oracle_rows']}개, 미스 비용 합 불일치 {PVAL['miss_cost_sum_mismatches']}개.</li>
 <li><strong>알고리즘 비교 검증.</strong> <code>rl_variants.py</code>의 Q-learning 규칙으로 다시 학습한 표의 평가 비용이 저장된 γ별 Q 결과와 {RMETA['q_rule_episodes_equal_to_stored']:,}개 평가 에피소드 전부에서 같았다.</li>
-<li>실행 시간(노트북 CPU): 추가 실험 1–4 {META['elapsed_seconds']:.1f}초, 구간 전환 {PMETA['elapsed_seconds']:.1f}초, 알고리즘 비교 {RMETA['elapsed_seconds']:.1f}초.</li></ul></section>''')
+<li><strong>사후 점검 재현.</strong> <code>structure_checks.py</code>는 저장된 구간 전환 Q표를 다시 평가해 저장 비용과 같은지 확인한 뒤 진행한다. Windows와 Linux에서 실행한 결과 CSV 9개가 같았다.</li>
+<li>실행 시간(노트북 CPU): 추가 실험 1–4 {META['elapsed_seconds']:.1f}초, 구간 전환 {PMETA['elapsed_seconds']:.1f}초, 알고리즘 비교 {RMETA['elapsed_seconds']:.1f}초, 사후 점검 {CMETA['elapsed_seconds']:.0f}초.</li></ul></section>''')
 
 reproduce = '''<section id="reproduce">
 <h2>재현 방법</h2>
@@ -434,22 +499,23 @@ python plot_followup.py --out results/followup_new</code></pre>
 nxt = f'''<section id="next">
 <h2>한계와 향후 과제</h2>
 <ul class="keylist"><li><strong>실험 범위.</strong> 3모델·2슬롯, 같은 모델 크기, 고정 합성 비용, ABC·AB·BC 한 계열의 요청 생성기에서의 결과다. 실제 메모리 관리, 모델별 로딩 시간, I/O 변동, 사용자 지연, 정책 실행 오버헤드는 측정하지 않았다.</li>
-<li><strong>학습과 통계.</strong> 학습량은 CPU 예산으로 정했으며 수렴을 입증하지 않았다. 여러 비교의 구간을 보고하지만 다중 비교 보정은 하지 않았다.</li>
+<li><strong>학습과 통계.</strong> 학습량은 CPU 예산으로 정했으며 수렴을 입증하지 않았다. 여러 비교의 구간을 보고하지만 다중 비교 보정은 주 분석에 넣지 않았다(추가 실험 5의 18개 비교만 사후로 Holm 보정을 확인). 상태에 구간 위치가 없어 완전한 Markov 상태가 아니며, 학습은 할인된 누적 보상·평가는 할인 없는 평균 비용이라 두 목표가 정확히 같지 않다.</li>
 <li><strong>γ=0의 해석.</strong> 현재 구현에서 γ=0은 ID 동점 규칙으로 동작하므로 「장기 보상 없는 Q-learning」의 대표값으로 쓰기 어렵다.</li>
 <li><strong>요청 생성기의 성질.</strong> ABC·AB·BC 묶음에서는 B가 모든 묶음에 등장해 학습 요청의 약 43%를 차지하고, A와 C는 각각 약 28–29%다. 이 전역 인기도 차이만으로 동일 비용 조건의 이익 대부분을 설명할 수 있었다. 요청 비율을 같게 만든 구간 전환 요청열(추가 실험 5)에서는 Q가 기준선보다 낮았지만, 이 요청열은 쌍이 정해진 순서로 순환하는 한 종류뿐이다.</li>
-<li><strong>기준선의 정보 차이.</strong> 다음 요청 예측과 계획 정책은 최근 요청만 보고 캐시 내용은 보지 않는다. 구간 전환 요청열에서 Q가 낮았던 이유가 캐시 내용을 상태로 쓴 데 있으므로, 캐시 내용을 쓰는 규칙이나 계획 정책과의 비교가 남아 있다.</li>
+<li><strong>기준선의 정보 차이.</strong> 다음 요청 예측과 계획 정책은 최근 요청만 보고 캐시 내용은 보지 않는다. 캐시 내용을 쓰는 기준선은 1단계 예측만 사후로 확인했고(추가 점검 7), 다단계 계획기는 만들지 않았다. 순환을 미리 아는 규칙은 Q와 같거나 더 낮았다.</li>
 <li><strong>표 기반 Q-learning을 쓴 이유.</strong> 상태는 (현재 요청, 캐시 최근성 순서, 직전 두 요청)이다. 도달 가능한 상태는 75개이고 그중 행동을 고르는 가득 찬 미스 상태는 18개다. 저장된 선택 Q표 60개는 상태 22–75개, 가득 찬 미스 상태 8–18개를 방문했다. 이 규모에서는 함수 근사 없이 모든 값을 표에 저장할 수 있고, γ=0 분석처럼 값을 직접 읽어 동작을 확인할 수 있다. 모델·슬롯 수가 늘어 상태를 열거하기 어려운 환경에서는 DQN 같은 함수 근사가 필요할 수 있으나 이번에는 비교하지 않았다.</li></ul>
 <h3>향후 과제</h3>
 <ol><li>γ=0의 동점을 LRU나 고정 시드 무작위로 깨는 변형을 평가해 ID 순서 효과를 직접 분리한다.</li>
-<li>구간 전환 요청열에서 구간 길이를 바꾸거나 다음 쌍을 무작위로 고르는 변형을 만들어, Q의 이점이 전환 규칙의 예측 가능성에 얼마나 의존하는지 확인한다.</li>
-<li>캐시 내용을 문맥에 넣은 예측·계획 기준선을 추가해, Q의 이점이 학습에서 오는지 상태 정보에서 오는지 나눈다.</li>
+<li>비용이 다를 때 Q와 순환 규칙의 격차를 학습량·탐험 일정으로 줄일 수 있는지 확인한다.</li>
+<li>캐시 내용을 문맥에 넣은 다단계 계획 기준선을 추가한다.</li>
+<li>다음 구간이 확률적으로만 예측되는 중간 단계 요청열에서 Q의 이점을 측정한다.</li>
 <li>모델·슬롯 수를 늘려 상태를 열거하기 어려운 규모에서 함수 근사(DQN)와 표 기반 방법을 비교한다.</li>
 <li>다른 템플릿 조합이나 학습·평가 분포가 다른 요청 생성기에서 같은 결론이 유지되는지 확인한다.</li></ol>
 </section>'''
 
 summary = f'''<section id="summary" class="summary">
 <h2>핵심 결론</h2>
-<p class="claim">Q-learning이 단순한 규칙보다 나은지는 요청열의 구조가 정한다. 모델별 요청 빈도나 비용 차이만으로 답이 정해지는 요청열에서는 강화학습 없이 규칙만으로 충분했고, 빈도가 같고 순서에만 정보가 있는 요청열에서는 Q-learning이 강화학습을 쓰지 않는 기준선 전부보다 비용이 낮았다.</p>
+<p class="claim">Q-learning이 단순한 규칙보다 나은지는 요청열의 구조가 정한다. 모델별 요청 빈도나 비용 차이만으로 답이 정해지는 요청열에서는 강화학습 없이 규칙만으로 충분했고, 빈도가 같고 순서에만 정보가 있는 요청열에서는 Q-learning이 강화학습을 쓰지 않는 기준선 전부보다 비용이 낮았다. 순환 순서를 미리 알려준 규칙은 Q와 같거나 더 낮았으므로, Q의 가치는 그 구조를 알려주지 않아도 데이터에서 찾아낸 데 있다.</p>
 <div class="takeaways">
 <div class="take"><span class="k">기존 요청열 · B가 43%</span><span class="big">+{pc('ordered_equal', 'Q - TrainFreq').split(' ')[0]}</span><b>Q − 학습 빈도×비용 규칙 (동일 비용)</b><span>95% CI {pc('ordered_equal', 'Q - TrainFreq').split(' ', 1)[1]}. 자주 쓰는 B를 남기는 규칙이 Q보다 낮았다. 차등·뒤집기 비용에서는 비용 규칙과 차이가 뚜렷하지 않았다.</span></div>
 <div class="take blue"><span class="k">구간 전환 요청열 · 세 모델 모두 33%</span><span class="big">{pd_(pe, best_baseline(pe)).split(' ')[0]}</span><b>Q − 가장 낮은 기준선 (동일 비용)</b><span>95% CI {pd_(pe, best_baseline(pe)).split(' ', 1)[1]}. 차등 {pd_(pw, best_baseline(pw))}, 뒤집기 {pd_(pr, best_baseline(pr))}. 순서 유지 세 조건 모두 Q가 낮았다.</span></div>
@@ -457,8 +523,8 @@ summary = f'''<section id="summary" class="summary">
 <figure>{img('fig3_when_map', '선택 Q와 기준선의 짝지은 차이 지도', FIG)}<figcaption>요약 그림. 12개 조건(요청 생성기 2 × 순서 2 × 비용 3)에서 선택 Q − 기준선. 파랑 = Q가 낮음, 점 = 95% t 구간이 0을 포함.</figcaption></figure>
 <h3>근거</h3>
 <ol class="keylist">
-<li><strong>요청 비율이 같은 구간 전환 요청열의 순서 유지 세 조건에서, 선택 Q는 강화학습을 쓰지 않는 여섯 기준선 전부보다 낮았다.</strong> 가장 낮은 기준선과의 차이는 동일 비용 {pd_(pe, best_baseline(pe))}, A50/B150/C300 {pd_(pw, best_baseline(pw))}, A300/B150/C50 {pd_(pr, best_baseline(pr))}이다. 동일 비용에서 Q({n(PS[pe, 'Q']['mean_cost'])})는 Oracle({n(PS[pe, 'Oracle']['mean_cost'])})에 가까웠다. Q의 상태에 캐시 내용이 들어 있어 가득 찬 미스가 곧 구간 전환 신호가 되었고, 평가의 가득 찬 미스 {int(PB['Q']['full_miss_decisions']):,}건 전부에서 새 구간의 모델 쌍을 남겼다(LRU·예측·계획 깊이 2는 {100 * float(PB['LRU']['rate']):.1f}%). 순서를 섞으면 이 이점은 사라졌다. 상세는 <a href="#followup-phase">추가 실험 5</a>.</li>
-<li><strong>순서 유지·차등 비용(A50/B150/C300)에서 선택 Q의 이점은 「가장 싼 상주 모델 퇴출」 규칙으로 거의 재현된다.</strong> 선택 Q는 LRU·다음 요청 예측·빈도×비용보다 낮았다: Q−LRU {pc(w, 'Q - LRU')}, Q−예측 {pc(w, 'Q - Predictor')}, Q−빈도 {pc(w, 'Q - Frequency')}. 그러나 학습 없는 비용 전용 규칙과의 차이는 {pc(w, 'Q - CostOnly')}로 뚜렷하지 않았고, 비용 전용−예측도 {pc(w, 'CostOnly - Predictor')}였다.</li>
+<li><strong>요청 비율이 같은 구간 전환 요청열의 순서 유지 세 조건에서, 선택 Q는 강화학습을 쓰지 않는 여섯 기준선 전부보다 낮았다.</strong> 가장 낮은 기준선과의 차이는 동일 비용 {pd_(pe, best_baseline(pe))}, A50/B150/C300 {pd_(pw, best_baseline(pw))}, A300/B150/C50 {pd_(pr, best_baseline(pr))}이다. 동일 비용에서 Q({n(PS[pe, 'Q']['mean_cost'])})는 Oracle({n(PS[pe, 'Oracle']['mean_cost'])})에 가까웠다. Q의 상태에 캐시 내용이 들어 있어 가득 찬 미스가 곧 구간 전환 신호가 되었고, 구간 경계 {int(CB['Q']['boundaries']):,}개 전부에서 새 구간의 모델 쌍을 남겼다(LRU·예측·계획 깊이 2는 {100 * float(CB['LRU']['rate']):.1f}%). 순서를 섞거나 다음 쌍을 무작위로 바꾸면 이 이점은 사라졌고, 순환을 미리 아는 규칙은 Q와 같거나 더 낮았다. 상세는 <a href="#followup-phase">추가 실험 5</a>, <a href="#followup-checks">추가 점검 7</a>.</li>
+<li><strong>순서 유지·차등 비용(A50/B150/C300)에서 선택 Q의 이점은 「가장 싼 상주 모델 퇴출」 규칙으로 거의 재현된다.</strong> 선택 Q는 LRU·다음 요청 예측·빈도×비용보다 낮았다: Q−LRU {pc(w, 'Q - LRU')}, Q−예측 {pc(w, 'Q - Predictor')}, Q−빈도 {pc(w, 'Q - Frequency')}. 그러나 비용 전용 규칙과의 차이는 {pc(w, 'Q - CostOnly')}로 뚜렷하지 않았고, 비용 전용−예측도 {pc(w, 'CostOnly - Predictor')}였다.</li>
 <li><strong>현재 구현의 γ=0 Q는 「모델 ID가 앞선 상주 모델 퇴출」로 동작한다.</strong> 가득 찬 미스의 두 행동 값이 학습 뒤 정확히 −비용/100으로 같아져 A→B→C 동점 규칙이 선택을 정한다. 평가의 가득 찬 미스 전부에서 이 규칙과 일치했다. A가 가장 싼 매핑에서는 이 규칙이 비용 전용과 같은 행동이고, 비용을 뒤집으면 가장 비싼 A를 내보내 {n(S[r_, 'Q_gamma0']['mean_cost'])}로 악화된다(Q γ=0−비용 전용 {pc(r_, 'Q_gamma0 - CostOnly')}).</li>
 <li><strong>비용을 뒤집은 순서 유지 조건에서도 결론은 비용 매핑에 좌우된다.</strong> 선택 Q는 가득 찬 미스의 {100 * float(AG[r_, 'Q']['agree_cheapest_rate']):.1f}%에서 가장 싼 모델을 퇴출했고, Q−비용 전용 {pc(r_, 'Q - CostOnly')}, Q−예측 {pc(r_, 'Q - Predictor')}로 둘 다 뚜렷하지 않았다.</li>
 <li><strong>동일 비용에서 Q가 LRU보다 낮았던 이익은 학습 요청의 모델별 빈도로 대부분 설명된다.</strong> 동일 비용에서 비용 전용은 LRU와 같고, Q−비용 전용(=LRU)은 순서 유지 {pc('ordered_equal', 'Q - CostOnly')}, 섞기 {pc('shuffled_equal', 'Q - CostOnly')}였다. 그러나 학습 요청 전체의 빈도×비용이 가장 작은 모델을 내보내는 TrainFreq 규칙과 비교하면 Q−학습 빈도×비용은 순서 유지 {pc('ordered_equal', 'Q - TrainFreq')}(이 규칙이 더 낮음), 섞기 {pc('shuffled_equal', 'Q - TrainFreq')}(뚜렷하지 않음)였다. B가 모든 묶음에 등장하므로, 자주 요청되는 B를 우선 남기는 이 규칙만으로 같은 수준의 비용이 나왔다.</li>
@@ -468,13 +534,13 @@ summary = f'''<section id="summary" class="summary">
 <div class="cards"><div class="card"><strong>12개 조건</strong><span>요청 생성기 2 × 순서 2 × 비용 3</span></div><div class="card"><strong>시드 10개씩</strong><span>시드당 평가 30 × 500요청, 95% t 구간</span></div><div class="card"><strong>테스트 {TESTS}개</strong><span>모두 통과 · 저장 결과 재검증 PASS</span></div></div>
 <figure>{img('fig1_original', '기존 요청열의 정책별 비용', FIG)}<figcaption>기존 요청열·순서 유지 세 조건의 정책별 요청당 비용(95% t CI). 상세는 <a href="#followup-cost">추가 실험 1</a>, <a href="#followup-freq">추가 실험 4</a>.</figcaption></figure>
 <figure>{img('fig2_phase_shift', '구간 전환 요청열의 정책별 비용', FIG)}<figcaption>구간 전환 요청열·순서 유지 세 조건의 정책별 요청당 비용(95% t CI). 상세는 <a href="#followup-phase">추가 실험 5</a>.</figcaption></figure>
-<p class="small">모든 비용은 합성 단위이며 실제 기기의 밀리초 지연으로 환산할 수 없다. 추가 실험 1–6은 주 실험 결과를 확인한 뒤 설계했다. 구간에 0이 포함된 비교는 「차이가 뚜렷하지 않다」로만 해석하며, 통계적 동등성을 뜻하지 않는다.</p>
+<p class="small">모든 비용은 합성 단위이며 실제 기기의 밀리초 지연으로 환산할 수 없다. 추가 실험 1–6과 추가 점검 7은 주 실험 결과를 확인한 뒤 설계했다. 구간에 0이 포함된 비교는 「차이가 뚜렷하지 않다」로만 해석하며, 통계적 동등성을 뜻하지 않는다.</p>
 </section>'''
 
 nav = ('<nav aria-label="목차"><strong>보고서 목차</strong><a href="#summary">핵심 결론</a><a href="#background">배경과 질문</a>'
        '<a href="#environment">환경과 알고리즘</a><a href="#protocol">실험 설계</a><a href="#followup-cost">추가 1 · 비용 전용</a>'
        '<a href="#followup-gamma">추가 2 · γ=0 원인</a><a href="#followup-plan">추가 3 · 계획 깊이</a><a href="#followup-freq">추가 4 · 학습 빈도</a>'
-       '<a href="#followup-phase">추가 5 · 구간 전환</a><a href="#followup-rl">추가 6 · RL 알고리즘</a><a href="#results">주 실험 결과</a>'
+       '<a href="#followup-phase">추가 5 · 구간 전환</a><a href="#followup-rl">추가 6 · RL 알고리즘</a><a href="#followup-checks">추가 7 · 사후 점검</a><a href="#results">주 실험 결과</a>'
        '<a href="#cases">고정 사례</a><a href="#validation">검증</a><a href="#reproduce">재현 방법</a>'
        '<a href="#next">한계·향후 과제</a><a href="#sources">참고 자료</a></nav>')
 
@@ -515,6 +581,7 @@ html = f'''<!doctype html>
 {followup_freq}
 {followup_phase}
 {followup_rl}
+{followup_checks}
 {results}
 {cases}
 {validation}

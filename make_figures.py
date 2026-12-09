@@ -267,6 +267,48 @@ def history_effect():
     save(fig, 'fig7_history')
 
 
+def structure_checks():
+    """Post-hoc checks: same-state predictor, cycle-aware rule and other phase structures, as cost above Oracle."""
+    s1, s2 = csv('structure_checks/part1_summary.csv'), csv('structure_checks/part2_summary.csv')
+    names = {'base': '가장 낮은 기존 기준선', 'CachePredictor': 'Q와 같은 상태의 1단계 예측', 'Q': 'Q-learning',
+             'PhaseRule': '순환 순서를 미리 아는 규칙'}
+    colors = {'base': GRAY, 'CachePredictor': TEAL, 'Q': BLUE, 'PhaseRule': PURPLE}
+    left, right = [], []
+    for cost, label in COSTS.items():
+        c = f'ordered_{cost}'
+        oracle = row(ph_s, condition=c, policy='Oracle').mean_cost
+        values = {'base': min(row(ph_s, condition=c, policy=b).mean_cost for b in BASELINES)}
+        values.update({p: row(s1, condition=c, policy=p).mean_cost for p in ('CachePredictor', 'Q', 'PhaseRule')})
+        left += [dict(group=label.split('\n')[0], kind=k, excess=v - oracle) for k, v in values.items()]
+    oracle = row(ph_s, condition='ordered_equal', policy='Oracle').mean_cost
+    values = {'base': min(row(ph_s, condition='ordered_equal', policy=b).mean_cost for b in BASELINES)}
+    values.update({p: row(s1, condition='ordered_equal', policy=p).mean_cost for p in ('CachePredictor', 'Q', 'PhaseRule')})
+    right += [dict(group='구간 10\n(본 실험)', kind=k, excess=v - oracle) for k, v in values.items()]
+    for variant, label in (('len4', '구간 4'), ('len20', '구간 20'), ('random_order', '구간 10\n다음 쌍 무작위')):
+        oracle = row(s2, variant=variant, policy='Oracle').mean_cost
+        values = {'base': min(row(s2, variant=variant, policy=b).mean_cost for b in ('LRU', 'TrainFreq', 'Predictor', 'Plan3_d2'))}
+        values.update({p: row(s2, variant=variant, policy=p).mean_cost for p in ('CachePredictor', 'Q', 'PhaseRule')})
+        right += [dict(group=label, kind=k, excess=v - oracle) for k, v in values.items()]
+    fig, axes = plt.subplots(1, 2, figsize=(16, 5.4), gridspec_kw=dict(width_ratios=[1, 1.3]))
+    for ax, data, title in ((axes[0], left, '구간 전환 요청열 · 순서 유지 (시드 20–29)'),
+                            (axes[1], right, '동일 비용에서 요청열 구조를 바꿈 (새 시드 30–39)')):
+        df = pd.DataFrame(data)
+        df['name'] = df.kind.map(names)
+        sns.barplot(data=df, x='group', y='excess', hue='name', hue_order=list(names.values()),
+                    palette=[colors[k] for k in names], ax=ax, width=.8, saturation=1, legend=False)
+        for bar, v in zip(ax.patches, [r['excess'] for k in names for r in data if r['kind'] == k]):
+            ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + .08, f'{v:.2f}', ha='center', va='bottom', fontsize=9.5, color=INK)
+        ax.set_title(title, pad=10)
+        ax.set_xlabel('')
+        ax.set_ylabel('Oracle보다 높은 비용 (요청당, 낮을수록 좋음)')
+        clean(ax, 'y')
+    fig.legend(handles=[Patch(color=colors[k], label=v) for k, v in names.items()], loc='lower center', ncol=4,
+               frameon=False, bbox_to_anchor=(.5, -.07), fontsize=11.5)
+    fig.suptitle('사후 점검: Q의 이점은 예측 가능한 순서에서 나온다 · 순환을 미리 아는 규칙은 순환이 맞을 때 Q와 같거나 더 낮다', y=1.02)
+    fig.tight_layout(w_pad=3)
+    save(fig, 'fig8_structure_checks')
+
+
 if __name__ == '__main__':
     policy_panels('original', 'fig1_original', '기존 요청열 · 순서 유지: Q는 LRU보다 크게 낮지만, 비용·빈도 규칙(주황)과는 같거나 조금 높다')
     policy_panels('phase', 'fig2_phase_shift', '구간 전환 요청열 · 순서 유지: 요청 비율이 같아지면 Q가 모든 기준선보다 낮다')
@@ -275,4 +317,5 @@ if __name__ == '__main__':
     gamma_effect()
     history_effect()
     rl_algorithms()
+    structure_checks()
     print('Wrote figures to', OUT)

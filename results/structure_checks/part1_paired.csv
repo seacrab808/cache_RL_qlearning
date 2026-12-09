@@ -1,0 +1,13 @@
+﻿condition,contrast,difference,ci_low,ci_high,conclusion
+ordered_equal,Q - PhaseRule,0.0,0.0,0.0,unclear
+ordered_equal,Q - CachePredictor,-1.659333333333334,-1.7365090797580798,-1.5821575869085882,Q_lower
+ordered_reversed,Q - PhaseRule,1.1253333333333337,0.7681547430465483,1.4825119236201192,Q_higher
+ordered_reversed,Q - CachePredictor,-1.19,-1.718042499459904,-0.6619575005400959,Q_lower
+ordered_weighted,Q - PhaseRule,2.6563333333333334,1.771750316837899,3.540916349828768,Q_higher
+ordered_weighted,Q - CachePredictor,0.57,-0.40864587118557605,1.548645871185576,unclear
+shuffled_equal,Q - PhaseRule,0.018666666666666033,-0.07071814343388769,0.10805147676721977,unclear
+shuffled_equal,Q - CachePredictor,0.13399999999999893,0.024520641399758597,0.24347935860023925,Q_higher
+shuffled_reversed,Q - PhaseRule,-21.913999999999998,-22.230765432593305,-21.59723456740669,Q_lower
+shuffled_reversed,Q - CachePredictor,0.0,0.0,0.0,unclear
+shuffled_weighted,Q - PhaseRule,-21.882,-22.243335805647558,-21.520664194352445,Q_lower
+shuffled_weighted,Q - CachePredictor,0.0,0.0,0.0,unclear
